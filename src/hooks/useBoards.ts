@@ -7,7 +7,8 @@ import {
   fetchCards, createCard, updateCard, deleteCard, reorderCards,
   fetchEdges, createEdge, deleteEdge, deleteEdgesForCard,
 } from '../firebase/firestore';
-import { recomputeDone, today } from '../utils/completion';
+import { recomputeDone } from '../utils/completion';
+import { today } from '../utils/date';
 import { moveCardInList } from '../utils/cardOps';
 import { DEFAULT_COLUMNS } from '../utils/sampleData';
 

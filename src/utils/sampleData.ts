@@ -1,12 +1,8 @@
 import type { BoardLocal, Card, Edge } from '../types';
+import { daysAgo } from './date';
 
 export const DEFAULT_COLUMNS = ['やりたいこと', 'こなすべき小タスク', 'アウトプット'] as const;
 
-const daysAgo = (n: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-};
 
 type CardSeed = [key: string, col: number, title: string, daysAgo: number];
 type EdgeSeed = [srcKey: string, tgtKey: string];

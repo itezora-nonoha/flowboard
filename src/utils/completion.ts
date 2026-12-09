@@ -1,6 +1,6 @@
 import type { Card, Edge } from '../types';
 
-export const today = () => new Date().toISOString().slice(0, 10);
+import { today } from './date';
 
 /**
  * 完了状態の伝播（右 → 左）。

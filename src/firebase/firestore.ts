@@ -4,6 +4,7 @@ import {
   query, orderBy, serverTimestamp, Timestamp,
 } from 'firebase/firestore';
 import { db } from './config';
+import { toJstDateStr, today } from '../utils/date';
 import type { Board, Card, Edge, FirestoreBoard, FirestoreCard, FirestoreEdge } from '../types';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -13,9 +14,9 @@ const cardsCol  = (uid: string, boardId: string) => collection(db, 'users', uid,
 const edgesCol  = (uid: string, boardId: string) => collection(db, 'users', uid, 'boards', boardId, 'edges');
 
 function toDateStr(ts: unknown): string {
-  if (ts instanceof Timestamp) return ts.toDate().toISOString().slice(0, 10);
+  if (ts instanceof Timestamp) return toJstDateStr(ts.toDate());
   if (typeof ts === 'string')   return ts;
-  return new Date().toISOString().slice(0, 10);
+  return today();
 }
 
 // ── Boards ───────────────────────────────────────────────────────────────────
@@ -29,7 +30,7 @@ export async function createBoard(uid: string, name: string, order: number): Pro
   const data: FirestoreBoard = {
     uid, name, order,
     columns: ['やりたいこと', 'こなすべき小タスク', 'アウトプット'],
-    createdAt: new Date().toISOString().slice(0, 10),
+    createdAt: today(),
   };
   const ref = await addDoc(boardsCol(uid), data);
   return ref.id;

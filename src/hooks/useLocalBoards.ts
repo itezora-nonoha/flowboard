@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { BoardLocal } from '../types';
 import type { BoardsApi } from './boardsApi';
-import { recomputeDone, today } from '../utils/completion';
+import { recomputeDone } from '../utils/completion';
+import { today } from '../utils/date';
 import { moveCardInList } from '../utils/cardOps';
 import { createSampleBoards, DEFAULT_COLUMNS } from '../utils/sampleData';
 
