@@ -1,0 +1,153 @@
+.wrap {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  padding: 28px 32px 48px;
+}
+.wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+.wrap::-webkit-scrollbar-track { background: transparent; }
+.wrap::-webkit-scrollbar-thumb { background: #d4cdf0; border-radius: 3px; }
+
+.board {
+  display: flex;
+  gap: 52px;
+  min-width: max-content;
+  position: relative;
+  /* 列と列の隙間では、背面にある接続線をクリックできるようにする */
+  pointer-events: none;
+}
+
+/* ── 列 ── */
+.column {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+.colHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.colTitle {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  outline: none;
+  font: 600 12px/1 'Inter', sans-serif;
+  color: #9e9bba;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  flex: 1;
+  padding-bottom: 2px;
+  cursor: text;
+  transition: border-color .15s, color .15s;
+}
+.colTitle:focus {
+  color: #2d2b3d;
+  border-bottom-color: #7c6fcd;
+}
+
+.colCount {
+  font-size: 11px;
+  color: #9e9bba;
+  background: #ede9f8;
+  border-radius: 10px;
+  padding: 1px 8px;
+  border: 1px solid #e8e3f5;
+}
+
+/* ── カードリスト ── */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 60px;
+}
+
+/* ── 追加ボタン ── */
+.addBtn {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1.5px dashed #d4cdf0;
+  background: transparent;
+  color: #9e9bba;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  transition: all .15s;
+}
+.addBtn:hover { border-color: #7c6fcd; color: #7c6fcd; background: #ede9f8; }
+.addBtn span { font-size: 16px; line-height: 1; }
+
+/* ── 追加フォーム ── */
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+  background: #ffffff;
+  border: 1.5px solid #7c6fcd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 12px rgba(124,111,205,.15);
+}
+
+.addInput {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #2d2b3d;
+  font: 13px 'Inter', sans-serif;
+  width: 100%;
+}
+.addInput::placeholder { color: #9e9bba; }
+
+.addActions { display: flex; gap: 6px; }
+
+.btnConfirm {
+  background: #7c6fcd;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background .15s;
+}
+.btnConfirm:hover { background: #6557b8; }
+
+.btnCancel {
+  background: transparent;
+  color: #9e9bba;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── トースト ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2d2b3d;
+  color: #fff;
+  font-size: 13px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+  pointer-events: none;
+  z-index: 300;
+  max-width: calc(100vw - 32px);
+}

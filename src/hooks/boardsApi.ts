@@ -1,0 +1,21 @@
+import type { Board, BoardLocal } from '../types';
+
+/** Firestore版(useBoards)とデモ版(useLocalBoards)が共通で満たすインターフェース */
+export interface BoardsApi {
+  boards: Board[];
+  currentBoard: BoardLocal | null;
+  currentBoardId: string | null;
+  setCurrentBoardId: (id: string) => void;
+  loading: boolean;
+  saving: boolean;
+  addBoard: (name: string) => Promise<void>;
+  renameBoard: (boardId: string, name: string) => Promise<void>;
+  removeBoard: (boardId: string) => Promise<void>;
+  updateColumnNames: (columns: string[]) => Promise<void>;
+  addCard: (col: number, title: string) => Promise<void>;
+  removeCard: (cardId: string) => Promise<void>;
+  toggleCardDone: (cardId: string) => Promise<void>;
+  moveCard: (cardId: string, toCol: number, beforeId: string | null) => Promise<void>;
+  addEdge: (src: string, tgt: string) => Promise<boolean>;
+  removeEdge: (edgeId: string) => Promise<void>;
+}

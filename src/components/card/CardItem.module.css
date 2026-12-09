@@ -1,0 +1,113 @@
+.card {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(124,111,205,.10), 0 0 0 1px #d4cdf0;
+  border-radius: 8px;
+  padding: 10px 38px 10px 14px;
+  cursor: grab;
+  transition: box-shadow .15s, opacity .2s, background .2s, transform .1s;
+  user-select: none;
+}
+.card:hover {
+  box-shadow: 0 2px 12px rgba(124,111,205,.18), 0 0 0 1.5px #7c6fcd;
+  transform: translateY(-1px);
+}
+.card.done {
+  background: #f8f7fd;
+  box-shadow: 0 0 0 1px #e8e3f5;
+  opacity: .6;
+  transform: none;
+}
+.card.done .title {
+  text-decoration: line-through;
+  color: #9e9bba;
+}
+.card.dragging { opacity: .3; cursor: grabbing; }
+.card.dragOver { box-shadow: 0 0 0 2px #7c6fcd; }
+
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #2d2b3d;
+}
+.date {
+  font-size: 11px;
+  color: #9e9bba;
+  margin-top: 5px;
+}
+
+/* 完了チェック */
+.check {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #d4cdf0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  z-index: 2;
+}
+.check:hover { border-color: #34b36a; background: #edfaf3; }
+.check.checked { background: #34b36a; border-color: #34b36a; }
+.check svg { display: none; }
+.check.checked svg { display: block; }
+
+/* 削除ボタン */
+.del {
+  position: absolute;
+  bottom: 8px; right: 9px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #9e9bba;
+  font-size: 13px;
+  transition: color .15s;
+  z-index: 2;
+  line-height: 1;
+  padding: 2px;
+  font-family: 'Inter', sans-serif;
+}
+.card:hover .del { display: flex; }
+.del:hover { color: #e05252; }
+
+/* 接続ガイド丸 */
+.port {
+  position: absolute;
+  top: 50%;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #7c6fcd;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(124,111,205,.4);
+  transform: translateY(-50%) scale(0);
+  transition: transform .15s;
+  cursor: crosshair;
+  z-index: 30;
+}
+.portLeft  { left: -6px; }
+.portRight { right: -6px; }
+.card:hover .port { transform: translateY(-50%) scale(1); }
+
+/* 線のドラッグ中は、すべてのカードのガイド丸を表示する（BoardView が data-linking を付ける） */
+:global([data-linking="true"]) .port { transform: translateY(-50%) scale(1); }
+
+/* タッチ操作でもドラッグで線を引けるようにする */
+.port { touch-action: none; }
+
+/* ホバーできない端末（タブレット等）ではガイド丸を常時表示 */
+@media (hover: none) {
+  .port { transform: translateY(-50%) scale(1); }
+}
+
+/* スマホ幅では線を引く操作を提供しない（閲覧・完了操作が中心） */
+@media (max-width: 640px) {
+  .port { display: none; }
+}

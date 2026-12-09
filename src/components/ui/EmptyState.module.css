@@ -1,0 +1,40 @@
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  color: #7b7896;
+  font-family: 'Inter', sans-serif;
+}
+
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid #e8e3f5;
+  border-top-color: #7c6fcd;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.message { font-size: 14px; color: #9e9bba; }
+
+.icon { font-size: 40px; }
+.title { font-size: 16px; font-weight: 600; color: #2d2b3d; }
+.sub   { font-size: 13px; color: #9e9bba; }
+
+.btn {
+  margin-top: 8px;
+  padding: 10px 24px;
+  background: #7c6fcd;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn:hover { background: #6557b8; }

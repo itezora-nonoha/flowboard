@@ -1,0 +1,193 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 20px;
+  height: 52px;
+  background: #ffffff;
+  border-bottom: 1px solid #d4cdf0;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  color: #7c6fcd;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+.tabs {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: center;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  padding: 5px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #7b7896;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+  user-select: none;
+}
+.tab:hover { background: #ede9f8; color: #2d2b3d; }
+.tab.active {
+  background: #ede9f8;
+  color: #7c6fcd;
+  border-color: #d4cdf0;
+  font-weight: 500;
+}
+
+.tabAdd {
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #9e9bba;
+  font-size: 18px;
+  line-height: 1;
+  border: 1px dashed #d4cdf0;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+  user-select: none;
+  flex-shrink: 0;
+}
+.tabAdd:hover { color: #7c6fcd; border-color: #7c6fcd; background: #ede9f8; }
+
+/* ── 右側 ── */
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.saving {
+  font-size: 12px;
+  color: #9e9bba;
+  white-space: nowrap;
+}
+
+/* ── ユーザーメニュー ── */
+.userMenu {
+  position: relative;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #d4cdf0;
+  background: #ede9f8;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s;
+  padding: 0;
+}
+.avatar:hover { border-color: #7c6fcd; }
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarFallback {
+  font-size: 13px;
+  font-weight: 600;
+  color: #7c6fcd;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #d4cdf0;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(124, 111, 205, 0.15);
+  min-width: 200px;
+  overflow: hidden;
+  z-index: 200;
+}
+
+.dropdownUser {
+  padding: 14px 16px 12px;
+}
+.dropdownName {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2d2b3d;
+}
+.dropdownEmail {
+  font-size: 12px;
+  color: #9e9bba;
+  margin-top: 2px;
+}
+
+.dropdownDivider {
+  border: none;
+  border-top: 1px solid #e8e3f5;
+  margin: 0;
+}
+
+.dropdownItem {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  color: #7b7896;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+.dropdownItem:hover {
+  background: #ede9f8;
+  color: #2d2b3d;
+}
+
+/* ── デモモード表示 ── */
+.demoBadge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7c6fcd;
+  background: #ede9f8;
+  border: 1px solid #d4cdf0;
+  border-radius: 10px;
+  padding: 2px 10px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.resetBtn {
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  color: #7b7896;
+  background: transparent;
+  border: 1px solid #d4cdf0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.resetBtn:hover { color: #7c6fcd; border-color: #7c6fcd; background: #ede9f8; }
