@@ -1,0 +1,190 @@
+.card {
+  position: relative;
+  background: #ffffff;
+  border: 1.5px solid #d4cdf0;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(124,111,205,.08);
+  padding: 16px 16px 12px 18px;
+  transition: background .2s, box-shadow .3s, border-color .3s;
+}
+.card.done { background: #f8f7fd; border-color: #e8e3f5; }
+.card.done .title { text-decoration: line-through; color: #9e9bba; }
+.card.done .date { color: #b6b3cc; }
+
+/* 接続一覧からジャンプしてきたカードを一瞬強調する */
+.card.highlighted {
+  border-color: #7c6fcd;
+  box-shadow: 0 0 0 3px rgba(124,111,205,.25);
+}
+
+.main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.body { flex: 1; min-width: 0; }
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2d2b3d;
+  overflow-wrap: anywhere;
+}
+.date {
+  font-size: 13px;
+  color: #9e9bba;
+  margin-top: 6px;
+}
+
+/* 完了チェック */
+.check {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 2px solid #e8e3f5;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .15s;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.check:active { border-color: #34b36a; background: #edfaf3; }
+.check.checked { background: #34b36a; border-color: #34b36a; }
+.check svg { display: none; }
+.check.checked svg { display: block; }
+
+/* 下段（接続の開閉・メニュー） */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  min-height: 32px;
+}
+
+.linkToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  color: #7c6fcd;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.caret {
+  display: inline-block;
+  font-size: 11px;
+  transition: transform .15s;
+}
+.caretOpen { transform: rotate(90deg); }
+
+/* カードのメニュー */
+.menuWrap { position: relative; }
+
+.menuBtn {
+  width: 36px; height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #9e9bba;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.menuBtn:active, .menuBtn[aria-expanded="true"] { background: #ede9f8; color: #7c6fcd; }
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 250px;
+  max-width: calc(100vw - 48px);
+  background: #ffffff;
+  border: 1px solid #d4cdf0;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(124,111,205,.2);
+  overflow: hidden;
+  z-index: 50;
+}
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #f0edf9;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  color: #2d2b3d;
+  cursor: pointer;
+}
+.menuItem:last-child { border-bottom: none; }
+.menuItem:active { background: #ede9f8; }
+.menuDanger { color: #e05252; }
+
+/* 接続一覧 */
+.links {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #f0edf9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.linkGroup { display: flex; flex-direction: column; gap: 6px; }
+.linkLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9e9bba;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #e8e3f5;
+  background: #f8f7fd;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.link:active { background: #ede9f8; border-color: #d4cdf0; }
+.linkDot {
+  flex-shrink: 0;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #d4cdf0;
+}
+.linkDotDone { background: #34b36a; border-color: #34b36a; }
+.linkTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: #2d2b3d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linkTitleDone { color: #9e9bba; text-decoration: line-through; }
+.linkCol {
+  flex-shrink: 0;
+  max-width: 35%;
+  font-size: 11px;
+  color: #9e9bba;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

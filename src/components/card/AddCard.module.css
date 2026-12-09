@@ -1,0 +1,74 @@
+/* ── 追加ボタン ── */
+.addBtn {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1.5px dashed #d4cdf0;
+  background: transparent;
+  color: #9e9bba;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  transition: all .15s;
+}
+.addBtn:hover { border-color: #7c6fcd; color: #7c6fcd; background: #ede9f8; }
+.addBtn span { font-size: 16px; line-height: 1; }
+
+/* ── 追加フォーム ── */
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+  background: #ffffff;
+  border: 1.5px solid #7c6fcd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 12px rgba(124,111,205,.15);
+}
+
+.addInput {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #2d2b3d;
+  font: 13px 'Inter', sans-serif;
+  width: 100%;
+}
+.addInput::placeholder { color: #9e9bba; }
+
+.addActions { display: flex; gap: 6px; }
+
+.btnConfirm {
+  background: #7c6fcd;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background .15s;
+}
+.btnConfirm:hover { background: #6557b8; }
+
+.btnCancel {
+  background: transparent;
+  color: #9e9bba;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+/* スマホ：指で押しやすい大きさにする。入力欄は 16px 以上にして iOS の自動ズームを防ぐ */
+@media (max-width: 640px) {
+  .addBtn { padding: 12px 14px; font-size: 14px; border-radius: 10px; }
+  .addForm { padding: 12px 14px; border-radius: 10px; gap: 10px; }
+  .addInput { font-size: 16px; }
+  .btnConfirm, .btnCancel { font-size: 14px; padding: 8px 16px; }
+}

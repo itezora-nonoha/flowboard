@@ -191,3 +191,61 @@
   transition: all 0.15s;
 }
 .resetBtn:hover { color: #7c6fcd; border-color: #7c6fcd; background: #ede9f8; }
+
+.dropdownNote {
+  font-size: 12px;
+  color: #9e9bba;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* ── スマホ ── */
+.topbar.mobile {
+  height: auto;
+  min-height: 60px;
+  padding: 10px 12px 10px 16px;
+  gap: 8px;
+}
+.mobile .logo {
+  font-size: 20px;
+  flex: 1;
+}
+.mobile .saving { font-size: 11px; }
+
+.boardSelect {
+  min-width: 0;
+  max-width: 52vw;
+  flex: 0 1 auto;
+  appearance: none;
+  -webkit-appearance: none;
+  /* 16px 以上にして iOS の自動ズームを防ぐ */
+  font: 16px 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #5b5878;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M0 0h10L5 7z' fill='%235b5878'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border: 1.5px solid #d4cdf0;
+  border-radius: 10px;
+  padding: 8px 32px 8px 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.boardSelect:focus { outline: none; border-color: #7c6fcd; }
+
+.menuBtn {
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #7b7896;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.menuBtn:active, .menuBtn[aria-expanded="true"] { background: #ede9f8; color: #7c6fcd; }
+
+.mobile .dropdown { min-width: 240px; }
+.mobile .dropdownItem { padding: 14px 16px; font-size: 15px; color: #2d2b3d; }
+.mobile .dropdownEmail { word-break: break-all; }

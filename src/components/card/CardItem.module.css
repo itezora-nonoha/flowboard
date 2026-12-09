@@ -106,8 +106,3 @@
 @media (hover: none) {
   .port { transform: translateY(-50%) scale(1); }
 }
-
-/* スマホ幅では線を引く操作を提供しない（閲覧・完了操作が中心） */
-@media (max-width: 640px) {
-  .port { display: none; }
-}

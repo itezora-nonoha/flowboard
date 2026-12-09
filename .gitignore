@@ -34,3 +34,6 @@ firebase-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+.agents/
+.claude

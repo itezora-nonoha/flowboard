@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardLocal } from '../../types';
+import { useToast } from '../../hooks/useToast';
+import { AddCard } from '../card/AddCard';
 import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
+import { Toast } from '../ui/Toast';
 import styles from './BoardView.module.css';
 
 interface DragLine {
@@ -28,23 +31,14 @@ export function BoardView({
   const boardWrapRef = useRef<HTMLDivElement>(null);
   const boardRef     = useRef<HTMLDivElement>(null);
   const linkSrcRef   = useRef<string | null>(null);   // 線ドラッグの始点カードID
-  const toastTimer   = useRef<number | undefined>(undefined);
 
   const [dragLine, setDragLine]     = useState<DragLine | null>(null);
   const [cardDragId, setCardDragId] = useState<string | null>(null);
   const [addingCol, setAddingCol]   = useState<number | null>(null);
-  const [addTitle, setAddTitle]     = useState('');
-  const [toast, setToast]           = useState('');
   const [, forceUpdate]             = useState(0);
+  const { toast, showToast }        = useToast();
 
   const isLinking = dragLine !== null;
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(''), 2400);
-  }, []);
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // ── レイアウトが変わったら線を描き直す（ウィンドウ幅の変化・フォント読み込み後など） ──
   useEffect(() => {
@@ -138,16 +132,6 @@ export function BoardView({
     onMoveCard(id, toCol, beforeId);
   };
 
-  // ── カード追加 ──
-  const submitAddCard = () => {
-    const title = addTitle.trim();
-    if (!title || addingCol === null) return;
-    onAddCard(addingCol, title);
-    setAddTitle('');
-    setAddingCol(null);
-  };
-  const cancelAddCard = () => { setAddingCol(null); setAddTitle(''); };
-
   return (
     <div
       className={styles.wrap}
@@ -220,36 +204,18 @@ export function BoardView({
                 ))}
               </div>
 
-              {addingCol === colIdx ? (
-                <div className={styles.addForm}>
-                  <input
-                    className={styles.addInput}
-                    autoFocus
-                    placeholder="タイトルを入力…"
-                    maxLength={80}
-                    value={addTitle}
-                    onChange={e => setAddTitle(e.target.value)}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter' && !e.nativeEvent.isComposing) submitAddCard();
-                      if (e.key === 'Escape') cancelAddCard();
-                    }}
-                  />
-                  <div className={styles.addActions}>
-                    <button className={styles.btnConfirm} onClick={submitAddCard}>追加</button>
-                    <button className={styles.btnCancel} onClick={cancelAddCard}>キャンセル</button>
-                  </div>
-                </div>
-              ) : (
-                <button className={styles.addBtn} onClick={() => { setAddingCol(colIdx); setAddTitle(''); }}>
-                  <span>+</span> カードを追加
-                </button>
-              )}
+              <AddCard
+                open={addingCol === colIdx}
+                onOpen={() => setAddingCol(colIdx)}
+                onClose={() => setAddingCol(null)}
+                onSubmit={(title) => onAddCard(colIdx, title)}
+              />
             </div>
           );
         })}
       </div>
 
-      {toast && <div className={styles.toast}>{toast}</div>}
+      <Toast message={toast} />
     </div>
   );
 }

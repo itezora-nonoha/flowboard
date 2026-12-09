@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import type { User } from 'firebase/auth';
 import type { Board } from '../../types';
+import { useIsMobile } from '../../hooks/useMediaQuery';
 import styles from './TopBar.module.css';
 
 interface Props {
@@ -19,17 +20,98 @@ export function TopBar({
   boards, currentBoardId, user, saving,
   onSelectBoard, onAddBoard, onSignOut, onResetDemo,
 }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const isMobile = useIsMobile();
+  // どちらのレイアウトで開いたメニューかを覚えておき、PC ⇄ スマホが切り替わったら閉じた扱いにする
+  const [openedIn, setOpenedIn] = useState<'mobile' | 'pc' | null>(null);
+  const layout   = isMobile ? 'mobile' : 'pc';
+  const menuOpen = openedIn === layout;
+  const setMenuOpen = (open: boolean) => setOpenedIn(open ? layout : null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // メニュー外クリックで閉じる
+  // メニュー外をクリック・タップしたら閉じる
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    const handler = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpenedIn(null);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('pointerdown', handler);
+    return () => document.removeEventListener('pointerdown', handler);
   }, []);
+
+  const confirmReset = () => {
+    if (confirm('サンプルデータの状態に戻します。編集内容は失われます。よろしいですか？')) onResetDemo?.();
+  };
+
+  // ── スマホ：ロゴ・ボード選択・メニュー（ボード追加・リセット・ログアウトなど）──
+  if (isMobile) {
+    return (
+      <div className={`${styles.topbar} ${styles.mobile}`}>
+        <div className={styles.logo}>FlowBoard</div>
+
+        {saving && <span className={styles.saving}>保存中…</span>}
+
+        {boards.length > 0 && (
+          <select
+            className={styles.boardSelect}
+            aria-label="ボードを選択"
+            value={currentBoardId ?? ''}
+            onChange={(e) => onSelectBoard(e.target.value)}
+          >
+            {boards.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        )}
+
+        <div className={styles.userMenu} ref={menuRef}>
+          <button
+            className={styles.menuBtn}
+            aria-label="メニュー"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            ⋯
+          </button>
+
+          {menuOpen && (
+            <div className={styles.dropdown}>
+              {user ? (
+                <div className={styles.dropdownUser}>
+                  <div className={styles.dropdownName}>{user.displayName}</div>
+                  <div className={styles.dropdownEmail}>{user.email}</div>
+                </div>
+              ) : (
+                <div className={styles.dropdownUser}>
+                  <span className={styles.demoBadge}>デモモード</span>
+                  <div className={styles.dropdownNote}>データはこのブラウザ内にのみ保存されます</div>
+                </div>
+              )}
+              <hr className={styles.dropdownDivider} />
+              <button
+                className={styles.dropdownItem}
+                onClick={() => { setMenuOpen(false); onAddBoard(); }}
+              >
+                ＋ 新しいボード
+              </button>
+              {!user && onResetDemo && (
+                <button
+                  className={styles.dropdownItem}
+                  onClick={() => { setMenuOpen(false); confirmReset(); }}
+                >
+                  サンプルデータに戻す
+                </button>
+              )}
+              {user && (
+                <button
+                  className={styles.dropdownItem}
+                  onClick={() => { setMenuOpen(false); onSignOut?.(); }}
+                >
+                  ログアウト
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.topbar}>
@@ -60,12 +142,7 @@ export function TopBar({
               デモモード
             </span>
             {onResetDemo && (
-              <button
-                className={styles.resetBtn}
-                onClick={() => {
-                  if (confirm('サンプルデータの状態に戻します。編集内容は失われます。よろしいですか？')) onResetDemo();
-                }}
-              >
+              <button className={styles.resetBtn} onClick={confirmReset}>
                 リセット
               </button>
             )}
@@ -76,7 +153,7 @@ export function TopBar({
           <div className={styles.userMenu} ref={menuRef}>
             <button
               className={styles.avatar}
-              onClick={() => setMenuOpen(v => !v)}
+              onClick={() => setMenuOpen(!menuOpen)}
               title={user.displayName ?? 'ユーザーメニュー'}
             >
               {user.photoURL

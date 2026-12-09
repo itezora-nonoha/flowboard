@@ -3,10 +3,13 @@ import { isFirebaseConfigured } from './firebase/config';
 import { useAuth } from './hooks/useAuth';
 import { useBoards } from './hooks/useBoards';
 import { useLocalBoards } from './hooks/useLocalBoards';
+import { useIsMobile } from './hooks/useMediaQuery';
 import type { BoardsApi } from './hooks/boardsApi';
 import { LoginPage } from './components/auth/LoginPage';
 import { TopBar } from './components/board/TopBar';
 import { BoardView } from './components/board/BoardView';
+import { MobileBoardView } from './components/board/MobileBoardView';
+import { ProgressBar } from './components/board/ProgressBar';
 import { LoadingSpinner, EmptyBoardState } from './components/ui/EmptyState';
 import './App.css';
 
@@ -46,6 +49,7 @@ interface WorkspaceProps {
 
 function Workspace({ api, user, onSignOut, onResetDemo }: WorkspaceProps) {
   const { boards, currentBoard, currentBoardId, setCurrentBoardId, loading, saving } = api;
+  const isMobile = useIsMobile();
 
   const handleAddBoard = async () => {
     const name = prompt('新しいボード名を入力してください');
@@ -65,11 +69,22 @@ function Workspace({ api, user, onSignOut, onResetDemo }: WorkspaceProps) {
         onSignOut={onSignOut}
         onResetDemo={onResetDemo}
       />
+      {!loading && currentBoard && <ProgressBar cards={currentBoard.cards} />}
       <div className="board-area">
         {loading ? (
           <LoadingSpinner />
         ) : !currentBoard ? (
           <EmptyBoardState onCreateBoard={handleAddBoard} />
+        ) : isMobile ? (
+          <MobileBoardView
+            key={currentBoard.id}
+            board={currentBoard}
+            onUpdateColumns={api.updateColumnNames}
+            onAddCard={api.addCard}
+            onDeleteCard={api.removeCard}
+            onToggleDone={api.toggleCardDone}
+            onMoveCard={api.moveCard}
+          />
         ) : (
           <BoardView
             key={currentBoard.id}
