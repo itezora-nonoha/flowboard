@@ -48,7 +48,7 @@ export function TopBar({
     return (
       <div className={`${styles.topbar} ${styles.mobile}`}>
         <div className={styles.logo}>
-          <img src="/logo-mark.svg" alt="" className={styles.logoMark} />
+          <img src={`${import.meta.env.BASE_URL}logo-mark.svg`} alt="" className={styles.logoMark} />
           FlowBoard
         </div>
 
@@ -129,7 +129,7 @@ export function TopBar({
   return (
     <div className={styles.topbar}>
       <div className={styles.logo}>
-        <img src="/logo-mark.svg" alt="" className={styles.logoMark} />
+        <img src={`${import.meta.env.BASE_URL}logo-mark.svg`} alt="" className={styles.logoMark} />
         FlowBoard
       </div>
 
