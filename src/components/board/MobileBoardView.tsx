@@ -1,27 +1,35 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { BoardLocal } from '../../types';
+import type { BoardLocal, Card } from '../../types';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useToast } from '../../hooks/useToast';
+import { orientEdge } from '../../utils/cardOps';
 import { AddCard } from '../card/AddCard';
 import { MobileCardItem } from '../card/MobileCardItem';
+import { MobileLinkCard } from '../card/MobileLinkCard';
 import { Toast } from '../ui/Toast';
+import { FocusBar } from './FocusBar';
 import styles from './MobileBoardView.module.css';
 
 interface Props {
   board: BoardLocal;
   onUpdateColumns: (cols: string[]) => void;
   onAddCard: (col: number, title: string) => void;
+  onAddLinkedCard: (col: number, title: string, linkTo: string) => void;
   onDeleteCard: (cardId: string) => void;
   onToggleDone: (cardId: string) => void;
   onMoveCard: (cardId: string, toCol: number, beforeId: string | null) => void;
+  onAddEdge: (src: string, tgt: string) => void;
+  onRemoveEdge: (edgeId: string) => void;
 }
 
 /**
  * スマホ用のボード表示。列を 1 つずつ切り替えて表示する。
- * 線を引く操作は提供せず、接続はカードの「接続: N件」から一覧で確認する。
+ * 線は描画せず、接続はカードの「接続: N件」から一覧で確認する。
+ * 接続の付け外し・掘り下げ（つなげながらの連続追加）は「掘り下げモード」で行う。
  */
 export function MobileBoardView({
-  board, onUpdateColumns, onAddCard, onDeleteCard, onToggleDone, onMoveCard,
+  board, onUpdateColumns, onAddCard, onAddLinkedCard, onDeleteCard, onToggleDone, onMoveCard,
+  onAddEdge, onRemoveEdge,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabsRef   = useRef<HTMLDivElement>(null);
@@ -32,14 +40,35 @@ export function MobileBoardView({
   const [expanded, setExpanded]     = useState<ReadonlySet<string>>(new Set());
   const [menuCardId, setMenuCardId] = useState<string | null>(null);
   const [jump, setJump]             = useState<{ id: string; seq: number } | null>(null);
-  const { toast, showToast }        = useToast();
+  /** 掘り下げモードの経路（カードID）。空ならモードではない。最後の要素が起点のカード */
+  const [focusPath, setFocusPath]   = useState<string[]>([]);
+  const { toast, showToast, hideToast } = useToast();
+
+  // 「元に戻す」はトーストが出た後に押されるので、その時点の最新の関数を呼ぶ
+  const addEdgeRef = useRef(onAddEdge);
+  useEffect(() => { addEdgeRef.current = onAddEdge; });
 
   const colCount = board.columns.length;
   const col      = Math.min(activeCol, colCount - 1);
   const colCards = board.cards.filter(c => c.col === col);
 
-  const switchCol = (next: number) => {
-    if (next < 0 || next >= colCount) return;
+  // ── 掘り下げモード ──
+  const path  = focusPath
+    .map(id => board.cards.find(c => c.id === id))
+    .filter((c): c is Card => c !== undefined);
+  const focus = path.length > 0 ? path[path.length - 1] : null;
+
+  /** モード中は起点カードの列には移動しない（同じ列同士はつなげないため） */
+  const navigable = (i: number) => i >= 0 && i < colCount && i !== focus?.col;
+  const neighbor  = (dir: 1 | -1) => {
+    for (let i = col + dir; i >= 0 && i < colCount; i += dir) if (navigable(i)) return i;
+    return null;
+  };
+  const prevCol = neighbor(-1);
+  const nextCol = neighbor(1);
+
+  const switchCol = (next: number | null) => {
+    if (next === null || !navigable(next)) return;
     setActiveCol(next);
     setAdding(false);
     setMenuCardId(null);
@@ -48,10 +77,10 @@ export function MobileBoardView({
 
   // 横スワイプでも列を切り替えられるようにする
   useHorizontalSwipe(scrollRef, paneRef, {
-    canPrev: col > 0,
-    canNext: col < colCount - 1,
-    onPrev: () => switchCol(col - 1),
-    onNext: () => switchCol(col + 1),
+    canPrev: prevCol !== null,
+    canNext: nextCol !== null,
+    onPrev: () => switchCol(prevCol),
+    onNext: () => switchCol(nextCol),
   });
 
   // 列が切り替わったら、進んだ方向からカードをスライドインさせる
@@ -111,8 +140,75 @@ export function MobileBoardView({
     });
   };
 
+  /**
+   * 掘り下げモードに入る（経路を指定）。
+   * 右に列があれば右の列を開いて入力欄も開く。右端の列のカードなら左の列を開く。
+   */
+  const openFocus = (newPath: Card[]) => {
+    const target = newPath[newPath.length - 1];
+    if (!target || colCount < 2) return;
+    const hasRight = target.col + 1 < colCount;
+    setFocusPath(newPath.map(c => c.id));
+    setActiveCol(hasRight ? target.col + 1 : target.col - 1);
+    setAdding(hasRight);
+    setMenuCardId(null);
+    hideToast();
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
+
+  /** モードを終え、最初に起点にしたカードの位置へ戻る */
+  const closeFocus = () => {
+    const root = path[0];
+    setFocusPath([]);
+    if (root) jumpTo(root.id); else setAdding(false);
+  };
+
+  const edgeWithFocus = (c: Card) => focus
+    ? board.edges.find(e => (e.src === focus.id && e.tgt === c.id) || (e.src === c.id && e.tgt === focus.id))
+    : undefined;
+
+  const toggleLink = (c: Card) => {
+    if (!focus) return;
+    const edge = edgeWithFocus(c);
+    if (edge) {
+      onRemoveEdge(edge.id);
+      showToast('接続を外しました', {
+        label: '元に戻す',
+        onClick: () => addEdgeRef.current(edge.src, edge.tgt),
+      });
+      return;
+    }
+    const { src } = orientEdge(focus, c);
+    const [left, right] = src === focus.id ? [focus, c] : [c, focus];
+    onAddEdge(left.id, right.id);
+    // 未完了のカードを右側につなぐと、完了済みの左側のカードは未完了に戻る。気づけるように知らせる
+    if (left.done && !right.done) showToast(`「${left.title}」を未完了に戻しました`);
+  };
+
+  const addLinked = (title: string) => {
+    if (!focus) return;
+    onAddLinkedCard(col, title, focus.id);
+    if (focus.done) showToast(`「${focus.title}」を未完了に戻しました`);
+  };
+
+  // 起点カードの接続数
+  const sourceCount = focus ? board.edges.filter(e => e.tgt === focus.id).length : 0;
+  const targetCount = focus ? board.edges.filter(e => e.src === focus.id).length : 0;
+  // モード中に入力欄を出すのは、起点カードより右の列（掘り下げる方向）だけ
+  const showAddCard = !focus || col > focus.col;
+
   return (
     <div className={styles.root}>
+      {focus && (
+        <FocusBar
+          path={path}
+          sourceCount={sourceCount}
+          targetCount={targetCount}
+          onSelect={(i) => openFocus(path.slice(0, i + 1))}
+          onClose={closeFocus}
+        />
+      )}
+
       {/* 列の切り替え */}
       <div className={styles.tabs} ref={tabsRef} role="tablist">
         {board.columns.map((name, i) => (
@@ -121,6 +217,7 @@ export function MobileBoardView({
             data-col={i}
             role="tab"
             aria-selected={i === col}
+            disabled={!navigable(i)}
             className={`${styles.tab} ${i === col ? styles.tabActive : ''}`}
             onClick={() => switchCol(i)}
           >
@@ -152,14 +249,14 @@ export function MobileBoardView({
           <button
             className={styles.navBtn}
             aria-label="左の列へ"
-            disabled={col === 0}
-            onClick={() => switchCol(col - 1)}
+            disabled={prevCol === null}
+            onClick={() => switchCol(prevCol)}
           >‹</button>
           <button
             className={styles.navBtn}
             aria-label="右の列へ"
-            disabled={col === colCount - 1}
-            onClick={() => switchCol(col + 1)}
+            disabled={nextCol === null}
+            onClick={() => switchCol(nextCol)}
           >›</button>
         </div>
 
@@ -168,7 +265,22 @@ export function MobileBoardView({
             {colCards.length === 0 && !adding && (
               <p className={styles.empty}>この列にはまだカードがありません</p>
             )}
-            {colCards.map(card => {
+
+            {focus ? colCards.map(card => {
+              const linked = edgeWithFocus(card) !== undefined;
+              // さらに掘り下げられるのは、起点カードの右側につながっていて、さらに右に列があるカード
+              const canDrill = linked && card.col > focus.col && card.col + 1 < colCount;
+              return (
+                <MobileLinkCard
+                  key={card.id}
+                  card={card}
+                  linked={linked}
+                  highlighted={jump?.id === card.id}
+                  onToggle={() => toggleLink(card)}
+                  onDrill={canDrill ? () => openFocus([...path, card]) : undefined}
+                />
+              );
+            }) : colCards.map(card => {
               const srcIds = new Set(board.edges.filter(e => e.tgt === card.id).map(e => e.src));
               const tgtIds = new Set(board.edges.filter(e => e.src === card.id).map(e => e.tgt));
               const sources = board.cards.filter(c => srcIds.has(c.id));
@@ -205,21 +317,28 @@ export function MobileBoardView({
                       onDeleteCard(card.id);
                     }
                   }}
+                  onFocus={() => openFocus([card])}
                 />
               );
             })}
           </div>
 
-          <AddCard
-            open={adding}
-            onOpen={() => { setAdding(true); setMenuCardId(null); }}
-            onClose={() => setAdding(false)}
-            onSubmit={(title) => onAddCard(col, title)}
-          />
+          {showAddCard && (
+            <AddCard
+              // 起点が変わったら入力中の文字を持ち越さない
+              key={focus?.id ?? 'normal'}
+              open={adding}
+              onOpen={() => { setAdding(true); setMenuCardId(null); }}
+              onClose={() => setAdding(false)}
+              onSubmit={(title) => (focus ? addLinked(title) : onAddCard(col, title))}
+              keepOpen={focus !== null}
+              placeholder={focus ? 'つなげるカードのタイトルを入力…' : undefined}
+            />
+          )}
         </div>
       </div>
 
-      <Toast message={toast} />
+      <Toast toast={toast} onClose={hideToast} />
     </div>
   );
 }

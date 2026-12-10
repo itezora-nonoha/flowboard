@@ -1,0 +1,88 @@
+.bar {
+  flex-shrink: 0;
+  padding: 10px 16px 12px;
+  background: #ede9f8;
+  border-bottom: 1px solid #d4cdf0;
+}
+
+/* 経路（パンくず） */
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.crumbs::-webkit-scrollbar { display: none; }
+
+.crumb {
+  flex-shrink: 0;
+  max-width: 40vw;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #7c6fcd;
+  font: 12px 'Inter', sans-serif;
+  text-decoration: underline;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sep {
+  flex-shrink: 0;
+  color: #9e9bba;
+  font-size: 12px;
+}
+
+/* 起点カード */
+.main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid #7c6fcd;
+  background: #ffffff;
+}
+.dotDone { background: #34b36a; border-color: #34b36a; }
+
+.body { flex: 1; min-width: 0; }
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #2d2b3d;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.titleDone { color: #9e9bba; text-decoration: line-through; }
+
+.meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #5b5878;
+}
+
+.close {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #7c6fcd;
+  color: #ffffff;
+  font: 600 14px 'Inter', sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.close:active { background: #6557b8; }

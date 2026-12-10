@@ -17,15 +17,18 @@ interface Props {
   onJump: (cardId: string) => void;
   onMove: (toCol: number) => void;
   onDelete: () => void;
+  /** 掘り下げモードに入る（このカードを起点にする） */
+  onFocus: () => void;
 }
 
 export function MobileCardItem({
   card, sources, targets, columns, expanded, menuOpen, highlighted,
-  onToggleExpand, onToggleMenu, onToggleDone, onJump, onMove, onDelete,
+  onToggleExpand, onToggleMenu, onToggleDone, onJump, onMove, onDelete, onFocus,
 }: Props) {
   const linkCount = sources.length + targets.length;
   const leftCol  = card.col - 1;
   const rightCol = card.col + 1;
+  const canDrill = rightCol < columns.length;
 
   const renderLinks = (label: string, list: Card[]) => list.length > 0 && (
     <div className={styles.linkGroup}>
@@ -46,6 +49,7 @@ export function MobileCardItem({
         styles.card,
         card.done ? styles.done : '',
         highlighted ? styles.highlighted : '',
+        canDrill ? styles.hasDrill : '',
       ].join(' ')}
       data-card-id={card.id}
     >
@@ -89,6 +93,9 @@ export function MobileCardItem({
           </button>
           {menuOpen && (
             <div className={styles.menu} role="menu">
+              <button className={styles.menuItem} role="menuitem" onClick={onFocus}>
+                {canDrill ? '掘り下げる' : '左の列とつなぐ'}
+              </button>
               {leftCol >= 0 && (
                 <button className={styles.menuItem} role="menuitem" onClick={() => onMove(leftCol)}>
                   ← 「{columns[leftCol]}」へ移動
@@ -106,6 +113,13 @@ export function MobileCardItem({
           )}
         </div>
       </div>
+
+      {/* 掘り下げる「＋」（カードの右端。PC のポートと同じ位置） */}
+      {canDrill && (
+        <button className={styles.drill} aria-label={`「${card.title}」を掘り下げる`} onClick={onFocus}>
+          ＋
+        </button>
+      )}
 
       {expanded && linkCount > 0 && (
         <div className={styles.links}>

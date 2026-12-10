@@ -3,7 +3,7 @@ import type { BoardLocal } from '../types';
 import type { BoardsApi } from './boardsApi';
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
-import { moveCardInList } from '../utils/cardOps';
+import { moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
 import { createSampleBoards, DEFAULT_COLUMNS } from '../utils/sampleData';
 
 /**
@@ -109,10 +109,23 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
     updateCurrent(b => ({
       ...b,
       cards: [...b.cards, {
-        id: newId(), col, title, order: b.cards.length,
+        id: newId(), col, title, order: nextOrder(b.cards),
         done: false, createdAt: today(), completedAt: null,
       }],
     }));
+  }, [updateCurrent]);
+
+  const addLinkedCard = useCallback(async (col: number, title: string, linkTo: string) => {
+    updateCurrent(b => {
+      const other = b.cards.find(c => c.id === linkTo);
+      if (!other || other.col === col) return b;
+      const card = {
+        id: newId(), col, title, order: nextOrder(b.cards),
+        done: false, createdAt: today(), completedAt: null,
+      };
+      const edges = [...b.edges, { id: newId(), ...orientEdge(card, other) }];
+      return { ...b, edges, cards: recomputeDone([...b.cards, card], edges) };
+    });
   }, [updateCurrent]);
 
   const removeCard = useCallback(async (cardId: string) => {
@@ -163,7 +176,7 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
     boards: store.boards, currentBoard, currentBoardId: store.currentBoardId,
     setCurrentBoardId, loading: false, saving: false,
     addBoard, renameBoard, removeBoard, updateColumnNames,
-    addCard, removeCard, toggleCardDone, moveCard,
+    addCard, addLinkedCard, removeCard, toggleCardDone, moveCard,
     addEdge, removeEdge, reset,
   };
 }

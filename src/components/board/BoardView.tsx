@@ -215,7 +215,7 @@ export function BoardView({
         })}
       </div>
 
-      <Toast message={toast} />
+      <Toast toast={toast} />
     </div>
   );
 }

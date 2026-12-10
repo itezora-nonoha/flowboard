@@ -1,6 +1,6 @@
 import {
   collection, doc,
-  getDocs, addDoc, updateDoc, deleteDoc, writeBatch,
+  getDocs, addDoc, setDoc, updateDoc, deleteDoc, writeBatch,
   query, orderBy, serverTimestamp, Timestamp,
 } from 'firebase/firestore';
 import { db } from './config';
@@ -69,9 +69,33 @@ export async function fetchCards(uid: string, boardId: string): Promise<Card[]> 
   });
 }
 
-export async function createCard(uid: string, boardId: string, card: Omit<Card, 'id'>): Promise<string> {
-  const ref = await addDoc(cardsCol(uid, boardId), { ...card, _ts: serverTimestamp() });
-  return ref.id;
+/**
+ * 新しいカードのIDを、書き込みより先に決める。
+ * IDを先に決めて画面へ反映してから書き込むことで、通信待ち・オフライン時も操作がすぐ画面に出る。
+ */
+export const newCardId = (uid: string, boardId: string) => doc(cardsCol(uid, boardId)).id;
+
+export async function createCard(uid: string, boardId: string, card: Card): Promise<void> {
+  const { id, ...data } = card;
+  await setDoc(doc(cardsCol(uid, boardId), id), { ...data, _ts: serverTimestamp() });
+}
+
+/**
+ * カードの作成・接続線の作成・完了状態の変化を 1 回の書き込みでまとめて行う。
+ * （カードだけ保存されて接続線が保存されない、といった中途半端な状態を防ぐ）
+ */
+export async function createLinkedCard(
+  uid: string, boardId: string, card: Card, edge: Edge, doneChanged: Card[],
+): Promise<void> {
+  const batch = writeBatch(db);
+  const { id: cardId, ...cardData } = card;
+  const { id: edgeId, ...edgeData } = edge;
+  batch.set(doc(cardsCol(uid, boardId), cardId), { ...cardData, _ts: serverTimestamp() });
+  batch.set(doc(edgesCol(uid, boardId), edgeId), edgeData);
+  doneChanged
+    .filter(c => c.id !== cardId)
+    .forEach(c => batch.update(doc(cardsCol(uid, boardId), c.id), { done: c.done, completedAt: c.completedAt }));
+  await batch.commit();
 }
 
 export async function updateCard(uid: string, boardId: string, cardId: string, patch: Partial<Card>): Promise<void> {
@@ -98,9 +122,12 @@ export async function fetchEdges(uid: string, boardId: string): Promise<Edge[]> 
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as FirestoreEdge) }));
 }
 
-export async function createEdge(uid: string, boardId: string, edge: Omit<Edge, 'id'>): Promise<string> {
-  const ref = await addDoc(edgesCol(uid, boardId), edge);
-  return ref.id;
+/** 新しい接続線のIDを、書き込みより先に決める（newCardId と同じ理由） */
+export const newEdgeId = (uid: string, boardId: string) => doc(edgesCol(uid, boardId)).id;
+
+export async function createEdge(uid: string, boardId: string, edge: Edge): Promise<void> {
+  const { id, ...data } = edge;
+  await setDoc(doc(edgesCol(uid, boardId), id), data);
 }
 
 export async function deleteEdge(uid: string, boardId: string, edgeId: string): Promise<void> {

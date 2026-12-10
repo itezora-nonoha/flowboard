@@ -13,6 +13,8 @@ export interface BoardsApi {
   removeBoard: (boardId: string) => Promise<void>;
   updateColumnNames: (columns: string[]) => Promise<void>;
   addCard: (col: number, title: string) => Promise<void>;
+  /** カードを追加し、同時に linkTo のカードとつなぐ（向きは列の左右で決まる） */
+  addLinkedCard: (col: number, title: string, linkTo: string) => Promise<void>;
   removeCard: (cardId: string) => Promise<void>;
   toggleCardDone: (cardId: string) => Promise<void>;
   moveCard: (cardId: string, toCol: number, beforeId: string | null) => Promise<void>;

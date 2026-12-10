@@ -18,3 +18,16 @@ export function moveCardInList(
   rest.splice(beforeIdx === -1 ? rest.length : beforeIdx, 0, { ...moved, col: toCol });
   return rest.map((c, i) => ({ ...c, order: i }));
 }
+
+/**
+ * 新しく追加するカードの order（ボード内の最大値 + 1）。
+ * 削除しても order は振り直さないため、カード枚数を使うと既存のカードと重なることがある。
+ */
+export function nextOrder(cards: Card[]): number {
+  return cards.reduce((max, c) => Math.max(max, c.order), -1) + 1;
+}
+
+/** 2 枚のカードを「左の列 → 右の列」の向きでつなぐときの src / tgt */
+export function orientEdge(a: Card, b: Card): { src: string; tgt: string } {
+  return a.col < b.col ? { src: a.id, tgt: b.id } : { src: b.id, tgt: a.id };
+}

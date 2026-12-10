@@ -11,6 +11,9 @@
 .card.done .title { text-decoration: line-through; color: #9e9bba; }
 .card.done .date { color: #b6b3cc; }
 
+/* 右端の「＋」と重ならないように余白を空ける */
+.card.hasDrill { padding-right: 26px; }
+
 /* 接続一覧からジャンプしてきたカードを一瞬強調する */
 .card.highlighted {
   border-color: #7c6fcd;
@@ -188,3 +191,28 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 掘り下げる「＋」（カードの右端。PC のポートと同じ位置） */
+.drill {
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 28px; height: 28px;
+  padding: 0 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid #7c6fcd;
+  background: #ffffff;
+  color: #7c6fcd;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(124,111,205,.2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.drill::before { content: ''; position: absolute; inset: -8px; }  /* 押せる範囲を広げる */
+.drill:active { background: #7c6fcd; color: #ffffff; }

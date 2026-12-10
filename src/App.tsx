@@ -81,9 +81,12 @@ function Workspace({ api, user, onSignOut, onResetDemo }: WorkspaceProps) {
             board={currentBoard}
             onUpdateColumns={api.updateColumnNames}
             onAddCard={api.addCard}
+            onAddLinkedCard={api.addLinkedCard}
             onDeleteCard={api.removeCard}
             onToggleDone={api.toggleCardDone}
             onMoveCard={api.moveCard}
+            onAddEdge={api.addEdge}
+            onRemoveEdge={api.removeEdge}
           />
         ) : (
           <BoardView

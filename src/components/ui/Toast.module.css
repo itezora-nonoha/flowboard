@@ -13,3 +13,21 @@
   z-index: 300;
   max-width: calc(100vw - 32px);
 }
+
+/* 「元に戻す」などのボタン付きトースト */
+.withAction {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+.action {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+  color: #b9b0ff;
+  font: 600 13px 'Inter', sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

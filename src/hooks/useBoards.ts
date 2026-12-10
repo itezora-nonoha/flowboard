@@ -4,20 +4,25 @@ import type { Board, Card, Edge, BoardLocal } from '../types';
 import type { BoardsApi } from './boardsApi';
 import {
   fetchBoards, createBoard, updateBoard, deleteBoard,
-  fetchCards, createCard, updateCard, deleteCard, reorderCards,
-  fetchEdges, createEdge, deleteEdge, deleteEdgesForCard,
+  fetchCards, newCardId, createCard, createLinkedCard, updateCard, deleteCard, reorderCards,
+  fetchEdges, newEdgeId, createEdge, deleteEdge, deleteEdgesForCard,
 } from '../firebase/firestore';
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
-import { moveCardInList } from '../utils/cardOps';
+import { moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
 import { DEFAULT_COLUMNS } from '../utils/sampleData';
 
-/** 完了状態が変わったカードだけをFirestoreに書き込む（書き込み回数の節約） */
-function persistDoneDiff(uid: string, boardId: string, before: Card[], after: Card[]) {
-  const changed = after.filter(c => {
+/** 完了状態が変わったカード */
+function doneDiff(before: Card[], after: Card[]) {
+  return after.filter(c => {
     const b = before.find(x => x.id === c.id);
     return !b || b.done !== c.done || b.completedAt !== c.completedAt;
   });
+}
+
+/** 完了状態が変わったカードだけをFirestoreに書き込む（書き込み回数の節約） */
+function persistDoneDiff(uid: string, boardId: string, before: Card[], after: Card[]) {
+  const changed = doneDiff(before, after);
   return Promise.all(
     changed.map(c => updateCard(uid, boardId, c.id, { done: c.done, completedAt: c.completedAt })),
   );
@@ -102,15 +107,32 @@ export function useBoards(user: User | null): BoardsApi {
   }, [uid, currentBoardId, run]);
 
   // ── カード操作 ──
+  // 追加系は、IDを先に決めて画面へ反映してから書き込む（通信待ちで連続追加が詰まらないように）
   const addCard = useCallback(async (col: number, title: string) => {
     if (!uid || !currentBoardId) return;
-    const order = cards.length;
-    const newCard: Omit<Card, 'id'> = { col, title, done: false, createdAt: today(), completedAt: null, order };
-    await run(async () => {
-      const id = await createCard(uid, currentBoardId, newCard);
-      setCards(prev => [...prev, { id, ...newCard }]);
-    });
-  }, [uid, currentBoardId, cards.length, run]);
+    const card: Card = {
+      id: newCardId(uid, currentBoardId), col, title,
+      done: false, createdAt: today(), completedAt: null, order: nextOrder(cards),
+    };
+    setCards(prev => [...prev, card]);
+    await run(() => createCard(uid, currentBoardId, card));
+  }, [uid, currentBoardId, cards, run]);
+
+  const addLinkedCard = useCallback(async (col: number, title: string, linkTo: string) => {
+    if (!uid || !currentBoardId) return;
+    const other = cards.find(c => c.id === linkTo);
+    if (!other || other.col === col) return;
+    const card: Card = {
+      id: newCardId(uid, currentBoardId), col, title,
+      done: false, createdAt: today(), completedAt: null, order: nextOrder(cards),
+    };
+    const edge: Edge = { id: newEdgeId(uid, currentBoardId), ...orientEdge(card, other) };
+    const newEdges = [...edges, edge];
+    const newCards = recomputeDone([...cards, card], newEdges);
+    setCards(newCards);
+    setEdges(newEdges);
+    await run(() => createLinkedCard(uid, currentBoardId, card, edge, doneDiff(cards, newCards)));
+  }, [uid, currentBoardId, cards, edges, run]);
 
   const removeCard = useCallback(async (cardId: string) => {
     if (!uid || !currentBoardId) return;
@@ -154,15 +176,16 @@ export function useBoards(user: User | null): BoardsApi {
   const addEdge = useCallback(async (src: string, tgt: string) => {
     if (!uid || !currentBoardId) return false;
     if (edges.some(e => e.src === src && e.tgt === tgt)) return false;
-    return run(async () => {
-      const id = await createEdge(uid, currentBoardId, { src, tgt });
-      const newEdges = [...edges, { id, src, tgt }];
-      const newCards = recomputeDone(cards, newEdges);
-      setEdges(newEdges);
-      setCards(newCards);
+    const edge: Edge = { id: newEdgeId(uid, currentBoardId), src, tgt };
+    const newEdges = [...edges, edge];
+    const newCards = recomputeDone(cards, newEdges);
+    setEdges(newEdges);
+    setCards(newCards);
+    await run(async () => {
+      await createEdge(uid, currentBoardId, edge);
       await persistDoneDiff(uid, currentBoardId, cards, newCards);
-      return true;
     });
+    return true;
   }, [uid, currentBoardId, edges, cards, run]);
 
   const removeEdge = useCallback(async (edgeId: string) => {
@@ -185,7 +208,7 @@ export function useBoards(user: User | null): BoardsApi {
     boards, currentBoard, currentBoardId, setCurrentBoardId,
     loading, saving,
     addBoard, renameBoard, removeBoard, updateColumnNames,
-    addCard, removeCard, toggleCardDone, moveCard,
+    addCard, addLinkedCard, removeCard, toggleCardDone, moveCard,
     addEdge, removeEdge,
   };
 }
