@@ -47,6 +47,9 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  /* 縦スクロールはブラウザに任せ、横方向の動きはスワイプ処理で受け取る */
+  touch-action: pan-y pinch-zoom;
   padding: 0 16px calc(32px + env(safe-area-inset-bottom, 0px));
   overscroll-behavior: contain;
 }
@@ -109,6 +112,11 @@
 }
 .navBtn:active:not(:disabled) { background: #ede9f8; color: #7c6fcd; }
 .navBtn:disabled { color: #d4cdf0; cursor: default; }
+
+/* ── スワイプで指に追従させる部分（カード一覧＋追加ボタン） ── */
+.pane {
+  will-change: transform;
+}
 
 /* ── カード ── */
 .cards {
