@@ -25,6 +25,15 @@
   font-weight: 700;
   color: #7c6fcd;
   letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoMark {
+  height: 30px;
+  width: auto;
+  flex-shrink: 0;
 }
 
 .tagline {

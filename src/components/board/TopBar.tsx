@@ -47,7 +47,10 @@ export function TopBar({
   if (isMobile) {
     return (
       <div className={`${styles.topbar} ${styles.mobile}`}>
-        <div className={styles.logo}>FlowBoard</div>
+        <div className={styles.logo}>
+          <img src="/logo-mark.svg" alt="" className={styles.logoMark} />
+          FlowBoard
+        </div>
 
         {saving && <span className={styles.saving}>保存中…</span>}
 
@@ -125,7 +128,10 @@ export function TopBar({
 
   return (
     <div className={styles.topbar}>
-      <div className={styles.logo}>FlowBoard</div>
+      <div className={styles.logo}>
+        <img src="/logo-mark.svg" alt="" className={styles.logoMark} />
+        FlowBoard
+      </div>
 
       <div className={styles.tabs}>
         {boards.map(b => (

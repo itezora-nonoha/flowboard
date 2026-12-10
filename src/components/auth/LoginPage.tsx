@@ -24,7 +24,10 @@ export function LoginPage({ onSignIn, onStartDemo }: Props) {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.logo}>FlowBoard</div>
+        <div className={styles.logo}>
+          <img src="/logo-mark.svg" alt="" className={styles.logoMark} />
+          FlowBoard
+        </div>
         <p className={styles.tagline}>
           つながりが見える、タスク管理ツール
         </p>

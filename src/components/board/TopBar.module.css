@@ -18,6 +18,15 @@
   color: #7c6fcd;
   white-space: nowrap;
   margin-right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logoMark {
+  height: 20px;
+  width: auto;
+  flex-shrink: 0;
 }
 
 .tabs {
