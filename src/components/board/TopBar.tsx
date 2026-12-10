@@ -14,11 +14,13 @@ interface Props {
   onAddBoard: () => void;
   onSignOut?: () => void;
   onResetDemo?: () => void;
+  /** 指定時はデモ終了（ログイン画面へ戻る）ボタンを出す */
+  onExitDemo?: () => void;
 }
 
 export function TopBar({
   boards, currentBoardId, user, saving,
-  onSelectBoard, onAddBoard, onSignOut, onResetDemo,
+  onSelectBoard, onAddBoard, onSignOut, onResetDemo, onExitDemo,
 }: Props) {
   const isMobile = useIsMobile();
   // どちらのレイアウトで開いたメニューかを覚えておき、PC ⇄ スマホが切り替わったら閉じた扱いにする
@@ -98,6 +100,14 @@ export function TopBar({
                   サンプルデータに戻す
                 </button>
               )}
+              {!user && onExitDemo && (
+                <button
+                  className={styles.dropdownItem}
+                  onClick={() => { setMenuOpen(false); onExitDemo(); }}
+                >
+                  ログイン画面へ戻る
+                </button>
+              )}
               {user && (
                 <button
                   className={styles.dropdownItem}
@@ -137,13 +147,18 @@ export function TopBar({
           <>
             <span
               className={styles.demoBadge}
-              title="Firebase未接続のデモです。データはこのブラウザ内にのみ保存されます。"
+              title="ログインなしのデモです。データはこのブラウザ内にのみ保存されます。"
             >
               デモモード
             </span>
             {onResetDemo && (
               <button className={styles.resetBtn} onClick={confirmReset}>
                 リセット
+              </button>
+            )}
+            {onExitDemo && (
+              <button className={styles.resetBtn} onClick={onExitDemo}>
+                ログイン画面へ
               </button>
             )}
           </>

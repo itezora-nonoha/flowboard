@@ -3,9 +3,10 @@ import styles from './LoginPage.module.css';
 
 interface Props {
   onSignIn: () => Promise<void>;
+  onStartDemo: () => void;
 }
 
-export function LoginPage({ onSignIn }: Props) {
+export function LoginPage({ onSignIn, onStartDemo }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
 
@@ -41,6 +42,20 @@ export function LoginPage({ onSignIn }: Props) {
 
         <p className={styles.note}>
           ログインすることで、データがクラウドに安全に保存されます。
+        </p>
+
+        <div className={styles.divider}><span>または</span></div>
+
+        <button
+          className={styles.demoBtn}
+          onClick={onStartDemo}
+          disabled={loading}
+        >
+          ログインせずにデモを試す
+        </button>
+
+        <p className={styles.note}>
+          デモのデータはこのブラウザ内にのみ保存されます。
         </p>
       </div>
     </div>
