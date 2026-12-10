@@ -5,6 +5,7 @@ import { AddCard } from '../card/AddCard';
 import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
 import { Toast } from '../ui/Toast';
+import { isAdjacentCol } from '../../utils/cardOps';
 import styles from './BoardView.module.css';
 
 interface DragLine {
@@ -98,6 +99,7 @@ export function BoardView({
       const b = board.cards.find(c => c.id === tgtId);
       if (!a || !b) return;
       if (a.col === b.col) { showToast('同じ列のカード同士はつなげられません'); return; }
+      if (!isAdjacentCol(a.col, b.col)) { showToast('隣り合う列のカードとだけつなげられます'); return; }
 
       // どちらの辺から引き始めても、左の列 → 右の列の向きに揃えて接続する
       const [from, to] = a.col < b.col ? [a, b] : [b, a];

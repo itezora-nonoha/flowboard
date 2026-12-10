@@ -9,7 +9,7 @@ import {
 } from '../firebase/firestore';
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
-import { moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
+import { isAdjacentCol, moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
 import { DEFAULT_COLUMNS } from '../utils/sampleData';
 
 /** 完了状態が変わったカード */
@@ -121,7 +121,7 @@ export function useBoards(user: User | null): BoardsApi {
   const addLinkedCard = useCallback(async (col: number, title: string, linkTo: string) => {
     if (!uid || !currentBoardId) return;
     const other = cards.find(c => c.id === linkTo);
-    if (!other || other.col === col) return;
+    if (!other || !isAdjacentCol(other.col, col)) return;
     const card: Card = {
       id: newCardId(uid, currentBoardId), col, title,
       done: false, createdAt: today(), completedAt: null, order: nextOrder(cards),
@@ -176,6 +176,9 @@ export function useBoards(user: User | null): BoardsApi {
   const addEdge = useCallback(async (src: string, tgt: string) => {
     if (!uid || !currentBoardId) return false;
     if (edges.some(e => e.src === src && e.tgt === tgt)) return false;
+    const a = cards.find(c => c.id === src);
+    const b = cards.find(c => c.id === tgt);
+    if (!a || !b || !isAdjacentCol(a.col, b.col)) return false;
     const edge: Edge = { id: newEdgeId(uid, currentBoardId), src, tgt };
     const newEdges = [...edges, edge];
     const newCards = recomputeDone(cards, newEdges);

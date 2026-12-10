@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BoardLocal, Card } from '../../types';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useToast } from '../../hooks/useToast';
-import { orientEdge } from '../../utils/cardOps';
+import { isAdjacentCol, orientEdge } from '../../utils/cardOps';
 import { AddCard } from '../card/AddCard';
 import { MobileCardItem } from '../card/MobileCardItem';
 import { MobileLinkCard } from '../card/MobileLinkCard';
@@ -58,8 +58,8 @@ export function MobileBoardView({
     .filter((c): c is Card => c !== undefined);
   const focus = path.length > 0 ? path[path.length - 1] : null;
 
-  /** モード中は起点カードの列には移動しない（同じ列同士はつなげないため） */
-  const navigable = (i: number) => i >= 0 && i < colCount && i !== focus?.col;
+  /** モード中は、起点カードの隣の列にだけ移動する（つなげるのは隣り合う列どうしだけのため） */
+  const navigable = (i: number) => i >= 0 && i < colCount && (!focus || isAdjacentCol(i, focus.col));
   const neighbor  = (dir: 1 | -1) => {
     for (let i = col + dir; i >= 0 && i < colCount; i += dir) if (navigable(i)) return i;
     return null;

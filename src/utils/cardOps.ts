@@ -31,3 +31,11 @@ export function nextOrder(cards: Card[]): number {
 export function orientEdge(a: Card, b: Card): { src: string; tgt: string } {
   return a.col < b.col ? { src: a.id, tgt: b.id } : { src: b.id, tgt: a.id };
 }
+
+/**
+ * 2 つの列のカード同士をつなげるか。隣り合う列どうしだけつなげる。
+ * （1 列目と 3 列目のような一足飛びの接続は、線が間の列を横切ってしまうため作らない）
+ */
+export function isAdjacentCol(colA: number, colB: number): boolean {
+  return Math.abs(colA - colB) === 1;
+}

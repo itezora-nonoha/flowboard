@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { BoardLocal } from '../types';
+import type { BoardLocal, Card, Edge } from '../types';
 import type { BoardsApi } from './boardsApi';
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
-import { moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
+import { isAdjacentCol, moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
 import { createSampleBoards, DEFAULT_COLUMNS } from '../utils/sampleData';
 
 /**
@@ -118,7 +118,7 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
   const addLinkedCard = useCallback(async (col: number, title: string, linkTo: string) => {
     updateCurrent(b => {
       const other = b.cards.find(c => c.id === linkTo);
-      if (!other || other.col === col) return b;
+      if (!other || !isAdjacentCol(other.col, col)) return b;
       const card = {
         id: newId(), col, title, order: nextOrder(b.cards),
         done: false, createdAt: today(), completedAt: null,
@@ -154,9 +154,16 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
 
   // ── 接続線 ──
   const addEdge = useCallback(async (src: string, tgt: string) => {
-    if (currentBoard?.edges.some(e => e.src === src && e.tgt === tgt)) return false;
+    if (!currentBoard) return false;
+    const linkable = (cards: Card[], edges: Edge[]) => {
+      if (edges.some(e => e.src === src && e.tgt === tgt)) return false;
+      const a = cards.find(c => c.id === src);
+      const b = cards.find(c => c.id === tgt);
+      return !!a && !!b && isAdjacentCol(a.col, b.col);
+    };
+    if (!linkable(currentBoard.cards, currentBoard.edges)) return false;
     updateCurrent(b => {
-      if (b.edges.some(e => e.src === src && e.tgt === tgt)) return b;
+      if (!linkable(b.cards, b.edges)) return b;
       const edges = [...b.edges, { id: newId(), src, tgt }];
       return { ...b, edges, cards: recomputeDone(b.cards, edges) };
     });
