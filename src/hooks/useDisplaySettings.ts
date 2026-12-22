@@ -9,12 +9,15 @@ export interface DisplaySettings {
   showCompletedAt: boolean;
   /** カードに完了チェックを表示する */
   showCheck: boolean;
+  /** 完了済みのカード（とそれにつながる接続線）をボードに表示しない */
+  hideDoneCards: boolean;
 }
 
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   showCreatedAt: true,
   showCompletedAt: true,
   showCheck: true,
+  hideDoneCards: false,
 };
 
 export const DISPLAY_SETTINGS_STORAGE_KEY = 'flowboard-display-settings-v1';
@@ -57,4 +60,9 @@ export function cardDateLabel(card: Card, settings: DisplaySettings): string | n
   if (card.done && card.completedAt && settings.showCompletedAt) return `完了: ${card.completedAt}`;
   if (settings.showCreatedAt) return `作成: ${card.createdAt}`;
   return null;
+}
+
+/** ボードにカードを表示するか（完了済みを隠す設定のときは、完了済みのカードを表示しない） */
+export function isCardVisible(card: Card, settings: DisplaySettings): boolean {
+  return !(settings.hideDoneCards && card.done);
 }

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BoardLocal, Card } from '../../types';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useToast } from '../../hooks/useToast';
+import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { isAdjacentCol, orientEdge } from '../../utils/cardOps';
 import { AddCard } from '../card/AddCard';
 import { MobileCardItem } from '../card/MobileCardItem';
@@ -43,6 +44,7 @@ export function MobileBoardView({
   /** 掘り下げモードの経路（カードID）。空ならモードではない。最後の要素が起点のカード */
   const [focusPath, setFocusPath]   = useState<string[]>([]);
   const { toast, showToast, hideToast } = useToast();
+  const { settings } = useDisplaySettings();
 
   // 「元に戻す」はトーストが出た後に押されるので、その時点の最新の関数を呼ぶ
   const addEdgeRef = useRef(onAddEdge);
@@ -50,7 +52,10 @@ export function MobileBoardView({
 
   const colCount = board.columns.length;
   const col      = Math.min(activeCol, colCount - 1);
-  const colCards = board.cards.filter(c => c.col === col);
+  const allColCards = board.cards.filter(c => c.col === col);
+  // 「完了済みのカードを隠す」設定のときは、完了済みのカードを一覧に出さない
+  const colCards    = allColCards.filter(c => isCardVisible(c, settings));
+  const hiddenCount = allColCards.length - colCards.length;
 
   // ── 掘り下げモード ──
   const path  = focusPath
@@ -107,6 +112,10 @@ export function MobileBoardView({
   const jumpTo = (cardId: string) => {
     const target = board.cards.find(c => c.id === cardId);
     if (!target) return;
+    if (!isCardVisible(target, settings)) {
+      showToast('完了済みのカードは非表示にしています（設定で変更できます）');
+      return;
+    }
     setActiveCol(target.col);
     setAdding(false);
     setMenuCardId(null);
@@ -160,7 +169,10 @@ export function MobileBoardView({
   const closeFocus = () => {
     const root = path[0];
     setFocusPath([]);
-    if (root) jumpTo(root.id); else setAdding(false);
+    if (root && isCardVisible(root, settings)) { jumpTo(root.id); return; }
+    // 起点のカードが非表示（完了済みを隠す設定）のときは、その列に戻るだけにする
+    setAdding(false);
+    if (root) setActiveCol(root.col);
   };
 
   const edgeWithFocus = (c: Card) => focus
@@ -263,7 +275,11 @@ export function MobileBoardView({
         <div className={styles.pane} ref={paneRef}>
           <div className={styles.cards}>
             {colCards.length === 0 && !adding && (
-              <p className={styles.empty}>この列にはまだカードがありません</p>
+              <p className={styles.empty}>
+                {hiddenCount > 0
+                  ? `完了済みのカード ${hiddenCount} 枚を非表示にしています`
+                  : 'この列にはまだカードがありません'}
+              </p>
             )}
 
             {focus ? colCards.map(card => {

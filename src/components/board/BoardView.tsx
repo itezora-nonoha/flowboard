@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardLocal } from '../../types';
 import { useToast } from '../../hooks/useToast';
+import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { AddCard } from '../card/AddCard';
 import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
@@ -38,6 +39,10 @@ export function BoardView({
   const [addingCol, setAddingCol]   = useState<number | null>(null);
   const [, forceUpdate]             = useState(0);
   const { toast, showToast }        = useToast();
+  const { settings }                = useDisplaySettings();
+
+  // 「完了済みのカードを隠す」設定のときは、完了済みのカードを描画しない（線も描かれなくなる）
+  const visibleCards = board.cards.filter(c => isCardVisible(c, settings));
 
   const isLinking = dragLine !== null;
 
@@ -141,7 +146,7 @@ export function BoardView({
       data-linking={isLinking ? 'true' : undefined}
     >
       <EdgeLayer
-        cards={board.cards}
+        cards={visibleCards}
         edges={board.edges}
         dragLine={dragLine}
         boardWrapRef={boardWrapRef}
@@ -151,7 +156,8 @@ export function BoardView({
 
       <div className={styles.board} ref={boardRef}>
         {board.columns.map((colName, colIdx) => {
-          const colCards = board.cards.filter(c => c.col === colIdx);
+          const colCards = visibleCards.filter(c => c.col === colIdx);
+          const hiddenCount = board.cards.filter(c => c.col === colIdx).length - colCards.length;
 
           return (
             <div
@@ -175,7 +181,12 @@ export function BoardView({
                   }}
                   onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
                 />
-                <span className={styles.colCount}>{colCards.length}</span>
+                <span
+                  className={styles.colCount}
+                  title={hiddenCount > 0 ? `完了済みのカード ${hiddenCount} 枚を非表示にしています` : undefined}
+                >
+                  {colCards.length}
+                </span>
               </div>
 
               <div className={styles.cards}>

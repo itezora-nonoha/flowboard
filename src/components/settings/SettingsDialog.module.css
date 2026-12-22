@@ -46,6 +46,7 @@
 .close:hover { background: #ede9f8; color: #7c6fcd; }
 
 .section { margin-top: 8px; }
+.section + .section { margin-top: 16px; }
 .sectionTitle {
   margin: 0 0 4px;
   font-size: 12px;
