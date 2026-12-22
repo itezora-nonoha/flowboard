@@ -16,11 +16,12 @@ interface Props {
   onResetDemo?: () => void;
   /** 指定時はデモ終了（ログイン画面へ戻る）ボタンを出す */
   onExitDemo?: () => void;
+  onOpenSettings: () => void;
 }
 
 export function TopBar({
   boards, currentBoardId, user, saving,
-  onSelectBoard, onAddBoard, onSignOut, onResetDemo, onExitDemo,
+  onSelectBoard, onAddBoard, onSignOut, onResetDemo, onExitDemo, onOpenSettings,
 }: Props) {
   const isMobile = useIsMobile();
   // どちらのレイアウトで開いたメニューかを覚えておき、PC ⇄ スマホが切り替わったら閉じた扱いにする
@@ -94,6 +95,12 @@ export function TopBar({
                 onClick={() => { setMenuOpen(false); onAddBoard(); }}
               >
                 ＋ 新しいボード
+              </button>
+              <button
+                className={styles.dropdownItem}
+                onClick={() => { setMenuOpen(false); onOpenSettings(); }}
+              >
+                設定
               </button>
               {!user && onResetDemo && (
                 <button
@@ -199,6 +206,13 @@ export function TopBar({
             )}
           </div>
         )}
+
+        <button className={styles.settingsBtn} onClick={onOpenSettings} title="設定" aria-label="設定">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
       </div>
     </div>
   );

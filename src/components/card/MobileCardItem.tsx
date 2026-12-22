@@ -1,4 +1,5 @@
 import type { Card } from '../../types';
+import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import styles from './MobileCardItem.module.css';
 
 interface Props {
@@ -25,6 +26,8 @@ export function MobileCardItem({
   card, sources, targets, columns, expanded, menuOpen, highlighted,
   onToggleExpand, onToggleMenu, onToggleDone, onJump, onMove, onDelete, onFocus,
 }: Props) {
+  const { settings } = useDisplaySettings();
+  const dateLabel = cardDateLabel(card, settings);
   const linkCount = sources.length + targets.length;
   const leftCol  = card.col - 1;
   const rightCol = card.col + 1;
@@ -56,26 +59,26 @@ export function MobileCardItem({
       <div className={styles.main}>
         <div className={styles.body}>
           <div className={styles.title}>{card.title}</div>
-          <div className={styles.date}>
-            {card.done && card.completedAt ? `完了: ${card.completedAt}` : `作成: ${card.createdAt}`}
-          </div>
+          {dateLabel && <div className={styles.date}>{dateLabel}</div>}
         </div>
 
-        {/* 完了チェック */}
-        <button
-          className={`${styles.check} ${card.done ? styles.checked : ''}`}
-          aria-label={card.done ? '完了を取り消す' : '完了にする'}
-          aria-pressed={card.done}
-          onClick={onToggleDone}
-        >
-          <svg width="16" height="16" viewBox="0 0 10 10">
-            <polyline
-              points="1.5,5 4,7.5 8.5,2"
-              stroke="#fff" strokeWidth="1.6" fill="none"
-              strokeLinecap="round" strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        {/* 完了チェック（設定で非表示にできる） */}
+        {settings.showCheck && (
+          <button
+            className={`${styles.check} ${card.done ? styles.checked : ''}`}
+            aria-label={card.done ? '完了を取り消す' : '完了にする'}
+            aria-pressed={card.done}
+            onClick={onToggleDone}
+          >
+            <svg width="16" height="16" viewBox="0 0 10 10">
+              <polyline
+                points="1.5,5 4,7.5 8.5,2"
+                stroke="#fff" strokeWidth="1.6" fill="none"
+                strokeLinecap="round" strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
       </div>
 
       <div className={styles.footer}>

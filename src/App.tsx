@@ -12,6 +12,8 @@ import { BoardView } from './components/board/BoardView';
 import { MobileBoardView } from './components/board/MobileBoardView';
 import { ProgressBar } from './components/board/ProgressBar';
 import { LoadingSpinner, EmptyBoardState } from './components/ui/EmptyState';
+import { SettingsDialog } from './components/settings/SettingsDialog';
+import { DisplaySettingsProvider } from './components/settings/DisplaySettingsProvider';
 import './App.css';
 
 /**
@@ -21,7 +23,11 @@ import './App.css';
  * Firebase 版でも、ログイン画面から「デモを試す」でデモモードに入れる。
  */
 export default function App() {
-  return isFirebaseConfigured ? <FirebaseApp /> : <DemoApp />;
+  return (
+    <DisplaySettingsProvider>
+      {isFirebaseConfigured ? <FirebaseApp /> : <DemoApp />}
+    </DisplaySettingsProvider>
+  );
 }
 
 /** リロードしてもデモモードを維持するためのキー（タブを閉じたらログイン画面に戻る） */
@@ -70,6 +76,7 @@ interface WorkspaceProps {
 function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceProps) {
   const { boards, currentBoard, currentBoardId, setCurrentBoardId, loading, saving } = api;
   const isMobile = useIsMobile();
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const handleAddBoard = async () => {
     const name = prompt('新しいボード名を入力してください');
@@ -89,6 +96,7 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
         onSignOut={onSignOut}
         onResetDemo={onResetDemo}
         onExitDemo={onExitDemo}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
       {!loading && currentBoard && <ProgressBar cards={currentBoard.cards} />}
       <div className="board-area">
@@ -123,6 +131,7 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
           />
         )}
       </div>
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }

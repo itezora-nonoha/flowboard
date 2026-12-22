@@ -38,3 +38,6 @@ firebase-debug.log*
 .agents/
 .claude
 skills-lock.json
+
+# 個人メモ（コミットしない）
+memo.txt
