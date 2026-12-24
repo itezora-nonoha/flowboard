@@ -56,29 +56,9 @@ export function MobileCardItem({
       ].join(' ')}
       data-card-id={card.id}
     >
-      <div className={styles.main}>
-        <div className={styles.body}>
-          <div className={styles.title}>{card.title}</div>
-          {dateLabel && <div className={styles.date}>{dateLabel}</div>}
-        </div>
-
-        {/* 完了チェック（設定で非表示にできる） */}
-        {settings.showCheck && (
-          <button
-            className={`${styles.check} ${card.done ? styles.checked : ''}`}
-            aria-label={card.done ? '完了を取り消す' : '完了にする'}
-            aria-pressed={card.done}
-            onClick={onToggleDone}
-          >
-            <svg width="16" height="16" viewBox="0 0 10 10">
-              <polyline
-                points="1.5,5 4,7.5 8.5,2"
-                stroke="#fff" strokeWidth="1.6" fill="none"
-                strokeLinecap="round" strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
+      <div className={styles.body}>
+        <div className={styles.title}>{card.title}</div>
+        {dateLabel && <div className={styles.date}>{dateLabel}</div>}
       </div>
 
       <div className={styles.footer}>
@@ -89,31 +69,51 @@ export function MobileCardItem({
           </button>
         ) : <span />}
 
-        {/* カードのメニュー（列移動・削除） */}
-        <div className={styles.menuWrap} data-card-menu>
-          <button className={styles.menuBtn} aria-label="カードのメニュー" aria-expanded={menuOpen} onClick={onToggleMenu}>
-            ⋯
-          </button>
-          {menuOpen && (
-            <div className={styles.menu} role="menu">
-              <button className={styles.menuItem} role="menuitem" onClick={onFocus}>
-                {canDrill ? '掘り下げる' : '左の列とつなぐ'}
-              </button>
-              {leftCol >= 0 && (
-                <button className={styles.menuItem} role="menuitem" onClick={() => onMove(leftCol)}>
-                  ← 「{columns[leftCol]}」へ移動
-                </button>
-              )}
-              {rightCol < columns.length && (
-                <button className={styles.menuItem} role="menuitem" onClick={() => onMove(rightCol)}>
-                  「{columns[rightCol]}」へ移動 →
-                </button>
-              )}
-              <button className={`${styles.menuItem} ${styles.menuDanger}`} role="menuitem" onClick={onDelete}>
-                削除
-              </button>
-            </div>
+        <div className={styles.actions}>
+          {/* 完了チェック（設定で非表示にできる） */}
+          {settings.showCheck && (
+            <button
+              className={`${styles.check} ${card.done ? styles.checked : ''}`}
+              aria-label={card.done ? '完了を取り消す' : '完了にする'}
+              aria-pressed={card.done}
+              onClick={onToggleDone}
+            >
+              <svg width="12" height="12" viewBox="0 0 10 10">
+                <polyline
+                  points="1.5,5 4,7.5 8.5,2"
+                  stroke="#fff" strokeWidth="1.8" fill="none"
+                  strokeLinecap="round" strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           )}
+
+          {/* カードのメニュー（列移動・削除） */}
+          <div className={styles.menuWrap} data-card-menu>
+            <button className={styles.menuBtn} aria-label="カードのメニュー" aria-expanded={menuOpen} onClick={onToggleMenu}>
+              ⋯
+            </button>
+            {menuOpen && (
+              <div className={styles.menu} role="menu">
+                <button className={styles.menuItem} role="menuitem" onClick={onFocus}>
+                  {canDrill ? '掘り下げる' : '左の列とつなぐ'}
+                </button>
+                {leftCol >= 0 && (
+                  <button className={styles.menuItem} role="menuitem" onClick={() => onMove(leftCol)}>
+                    ← 「{columns[leftCol]}」へ移動
+                  </button>
+                )}
+                {rightCol < columns.length && (
+                  <button className={styles.menuItem} role="menuitem" onClick={() => onMove(rightCol)}>
+                    「{columns[rightCol]}」へ移動 →
+                  </button>
+                )}
+                <button className={`${styles.menuItem} ${styles.menuDanger}`} role="menuitem" onClick={onDelete}>
+                  削除
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

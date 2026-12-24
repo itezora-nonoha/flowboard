@@ -4,7 +4,7 @@
   border: 1.5px solid #d4cdf0;
   border-radius: 14px;
   box-shadow: 0 1px 4px rgba(124,111,205,.08);
-  padding: 16px 16px 12px 18px;
+  padding: 12px 14px 6px 16px;
   transition: background .2s, box-shadow .3s, border-color .3s;
 }
 .card.done { background: #f8f7fd; border-color: #e8e3f5; }
@@ -20,12 +20,7 @@
   box-shadow: 0 0 0 3px rgba(124,111,205,.25);
 }
 
-.main {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.body { flex: 1; min-width: 0; }
+.body { min-width: 0; }
 
 .title {
   font-size: 16px;
@@ -37,13 +32,13 @@
 .date {
   font-size: 13px;
   color: #9e9bba;
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
-/* 完了チェック */
+/* 完了チェック（下段の「⋯」の左隣） */
 .check {
   flex-shrink: 0;
-  width: 38px; height: 38px;
+  width: 26px; height: 26px;
   border-radius: 50%;
   border: 2px solid #e8e3f5;
   background: transparent;
@@ -65,8 +60,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: 2px;
   min-height: 32px;
+}
+
+/* 下段の右側（完了チェック・メニュー） */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .linkToggle {
