@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Card } from '../../types';
 import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import styles from './MobileCardItem.module.css';
@@ -11,6 +12,8 @@ interface Props {
   columns: string[];
   expanded: boolean;
   menuOpen: boolean;
+  /** タイトルを編集中か */
+  editing: boolean;
   highlighted: boolean;
   onToggleExpand: () => void;
   onToggleMenu: () => void;
@@ -20,11 +23,53 @@ interface Props {
   onDelete: () => void;
   /** 掘り下げモードに入る（このカードを起点にする） */
   onFocus: () => void;
+  onStartEdit: () => void;
+  /** 編集したタイトルで確定する（前後の空白は除去済み・空欄では呼ばない） */
+  onSaveTitle: (title: string) => void;
+  onCancelEdit: () => void;
+}
+
+/** カードタイトルの最大文字数（カード追加と同じ） */
+const TITLE_MAX = 80;
+
+/** カード内でタイトルを編集する入力欄 */
+function TitleEditor({ initial, onSave, onCancel }: {
+  initial: string;
+  onSave: (title: string) => void;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = useState(initial);
+  const trimmed = value.trim();
+  const save = () => { if (trimmed) onSave(trimmed); };
+
+  return (
+    <div className={styles.editForm}>
+      <textarea
+        className={styles.editInput}
+        autoFocus
+        rows={2}
+        maxLength={TITLE_MAX}
+        value={value}
+        aria-label="カードのタイトル"
+        onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
+        onChange={(e) => setValue(e.target.value.replace(/\n/g, ''))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); save(); }
+          if (e.key === 'Escape') onCancel();
+        }}
+      />
+      <div className={styles.editActions}>
+        <button className={styles.editSave} disabled={!trimmed} onClick={save}>保存</button>
+        <button className={styles.editCancel} onClick={onCancel}>キャンセル</button>
+      </div>
+    </div>
+  );
 }
 
 export function MobileCardItem({
-  card, sources, targets, columns, expanded, menuOpen, highlighted,
+  card, sources, targets, columns, expanded, menuOpen, editing, highlighted,
   onToggleExpand, onToggleMenu, onToggleDone, onJump, onMove, onDelete, onFocus,
+  onStartEdit, onSaveTitle, onCancelEdit,
 }: Props) {
   const { settings } = useDisplaySettings();
   const dateLabel = cardDateLabel(card, settings);
@@ -57,7 +102,9 @@ export function MobileCardItem({
       data-card-id={card.id}
     >
       <div className={styles.body}>
-        <div className={styles.title}>{card.title}</div>
+        {editing
+          ? <TitleEditor initial={card.title} onSave={onSaveTitle} onCancel={onCancelEdit} />
+          : <div className={styles.title}>{card.title}</div>}
         {dateLabel && <div className={styles.date}>{dateLabel}</div>}
       </div>
 
@@ -88,13 +135,16 @@ export function MobileCardItem({
             </button>
           )}
 
-          {/* カードのメニュー（列移動・削除） */}
+          {/* カードのメニュー（編集・掘り下げ・列移動・削除） */}
           <div className={styles.menuWrap} data-card-menu>
             <button className={styles.menuBtn} aria-label="カードのメニュー" aria-expanded={menuOpen} onClick={onToggleMenu}>
               ⋯
             </button>
             {menuOpen && (
               <div className={styles.menu} role="menu">
+                <button className={styles.menuItem} role="menuitem" onClick={onStartEdit}>
+                  編集
+                </button>
                 <button className={styles.menuItem} role="menuitem" onClick={onFocus}>
                   {canDrill ? '掘り下げる' : '左の列とつなぐ'}
                 </button>

@@ -18,6 +18,8 @@ export interface BoardsApi {
   /** カードを追加し、同時に linkTo のカードとつなぐ（向きは列の左右で決まる） */
   addLinkedCard: (col: number, title: string, linkTo: string) => Promise<void>;
   removeCard: (cardId: string) => Promise<void>;
+  /** カードのタイトルを変更する */
+  renameCard: (cardId: string, title: string) => Promise<void>;
   toggleCardDone: (cardId: string) => Promise<void>;
   moveCard: (cardId: string, toCol: number, beforeId: string | null) => Promise<void>;
   addEdge: (src: string, tgt: string) => Promise<boolean>;

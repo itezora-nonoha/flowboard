@@ -160,6 +160,12 @@ export function useBoards(user: User | null): BoardsApi {
     });
   }, [uid, currentBoardId, cards, edges, run]);
 
+  const renameCard = useCallback(async (cardId: string, title: string) => {
+    if (!uid || !currentBoardId) return;
+    setCards(prev => prev.map(c => (c.id === cardId ? { ...c, title } : c)));
+    await run(() => updateCard(uid, currentBoardId, cardId, { title }));
+  }, [uid, currentBoardId, run]);
+
   const toggleCardDone = useCallback(async (cardId: string) => {
     if (!uid || !currentBoardId) return;
     const card = cards.find(c => c.id === cardId);
@@ -223,7 +229,7 @@ export function useBoards(user: User | null): BoardsApi {
     boards, currentBoard, currentBoardId, setCurrentBoardId,
     loading, saving,
     addBoard, renameBoard, removeBoard, reorderBoards, updateColumnNames,
-    addCard, addLinkedCard, removeCard, toggleCardDone, moveCard,
+    addCard, addLinkedCard, removeCard, renameCard, toggleCardDone, moveCard,
     addEdge, removeEdge,
   };
 }

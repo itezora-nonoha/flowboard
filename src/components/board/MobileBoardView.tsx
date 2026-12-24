@@ -17,6 +17,7 @@ interface Props {
   onAddCard: (col: number, title: string) => void;
   onAddLinkedCard: (col: number, title: string, linkTo: string) => void;
   onDeleteCard: (cardId: string) => void;
+  onRenameCard: (cardId: string, title: string) => void;
   onToggleDone: (cardId: string) => void;
   onMoveCard: (cardId: string, toCol: number, beforeId: string | null) => void;
   onAddEdge: (src: string, tgt: string) => void;
@@ -29,7 +30,7 @@ interface Props {
  * 接続の付け外し・掘り下げ（つなげながらの連続追加）は「掘り下げモード」で行う。
  */
 export function MobileBoardView({
-  board, onUpdateColumns, onAddCard, onAddLinkedCard, onDeleteCard, onToggleDone, onMoveCard,
+  board, onUpdateColumns, onAddCard, onAddLinkedCard, onDeleteCard, onRenameCard, onToggleDone, onMoveCard,
   onAddEdge, onRemoveEdge,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,8 @@ export function MobileBoardView({
   const [adding, setAdding]         = useState(false);
   const [expanded, setExpanded]     = useState<ReadonlySet<string>>(new Set());
   const [menuCardId, setMenuCardId] = useState<string | null>(null);
+  /** タイトルを編集中のカード（同時に編集できるのは 1 枚だけ） */
+  const [editingId, setEditingId]   = useState<string | null>(null);
   const [jump, setJump]             = useState<{ id: string; seq: number } | null>(null);
   /** 掘り下げモードの経路（カードID）。空ならモードではない。最後の要素が起点のカード */
   const [focusPath, setFocusPath]   = useState<string[]>([]);
@@ -77,6 +80,7 @@ export function MobileBoardView({
     setActiveCol(next);
     setAdding(false);
     setMenuCardId(null);
+    setEditingId(null);
     scrollRef.current?.scrollTo({ top: 0 });
   };
 
@@ -119,6 +123,7 @@ export function MobileBoardView({
     setActiveCol(target.col);
     setAdding(false);
     setMenuCardId(null);
+    setEditingId(null);
     setJump(prev => ({ id: cardId, seq: (prev?.seq ?? 0) + 1 }));
   };
   useEffect(() => {
@@ -161,6 +166,7 @@ export function MobileBoardView({
     setActiveCol(hasRight ? target.col + 1 : target.col - 1);
     setAdding(hasRight);
     setMenuCardId(null);
+    setEditingId(null);
     hideToast();
     scrollRef.current?.scrollTo({ top: 0 });
   };
@@ -311,6 +317,7 @@ export function MobileBoardView({
                   columns={board.columns}
                   expanded={expanded.has(card.id)}
                   menuOpen={menuCardId === card.id}
+                  editing={editingId === card.id}
                   highlighted={jump?.id === card.id}
                   onToggleExpand={() => toggleExpand(card.id)}
                   onToggleMenu={() => setMenuCardId(id => (id === card.id ? null : card.id))}
@@ -334,6 +341,16 @@ export function MobileBoardView({
                     }
                   }}
                   onFocus={() => openFocus([card])}
+                  onStartEdit={() => {
+                    setMenuCardId(null);
+                    setAdding(false);
+                    setEditingId(card.id);
+                  }}
+                  onSaveTitle={(title) => {
+                    setEditingId(null);
+                    if (title !== card.title) onRenameCard(card.id, title);
+                  }}
+                  onCancelEdit={() => setEditingId(null)}
                 />
               );
             })}
@@ -344,7 +361,7 @@ export function MobileBoardView({
               // 起点が変わったら入力中の文字を持ち越さない
               key={focus?.id ?? 'normal'}
               open={adding}
-              onOpen={() => { setAdding(true); setMenuCardId(null); }}
+              onOpen={() => { setAdding(true); setMenuCardId(null); setEditingId(null); }}
               onClose={() => setAdding(false)}
               onSubmit={(title) => (focus ? addLinked(title) : onAddCard(col, title))}
               keepOpen={focus !== null}

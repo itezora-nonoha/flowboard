@@ -146,6 +146,10 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
     });
   }, [updateCurrent]);
 
+  const renameCard = useCallback(async (cardId: string, title: string) => {
+    updateCurrent(b => ({ ...b, cards: b.cards.map(c => (c.id === cardId ? { ...c, title } : c)) }));
+  }, [updateCurrent]);
+
   const toggleCardDone = useCallback(async (cardId: string) => {
     updateCurrent(b => {
       if (b.edges.some(e => e.src === cardId)) return b; // 接続先のあるカードは自動判定のみ
@@ -194,7 +198,7 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
     boards: store.boards, currentBoard, currentBoardId: store.currentBoardId,
     setCurrentBoardId, loading: false, saving: false,
     addBoard, renameBoard, removeBoard, reorderBoards, updateColumnNames,
-    addCard, addLinkedCard, removeCard, toggleCardDone, moveCard,
+    addCard, addLinkedCard, removeCard, renameCard, toggleCardDone, moveCard,
     addEdge, removeEdge, reset,
   };
 }

@@ -112,6 +112,7 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
             onAddCard={api.addCard}
             onAddLinkedCard={api.addLinkedCard}
             onDeleteCard={api.removeCard}
+            onRenameCard={api.renameCard}
             onToggleDone={api.toggleCardDone}
             onMoveCard={api.moveCard}
             onAddEdge={api.addEdge}

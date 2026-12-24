@@ -218,3 +218,34 @@
 }
 .drill::before { content: ''; position: absolute; inset: -8px; }  /* 押せる範囲を広げる */
 .drill:active { background: #7c6fcd; color: #ffffff; }
+
+/* タイトルの編集（カード内） */
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.editInput {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  /* 16px 以上にして iOS の自動ズームを防ぐ */
+  font: 600 16px/1.5 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #2d2b3d;
+  background: #ffffff;
+  border: 1.5px solid #7c6fcd;
+  border-radius: 8px;
+  padding: 6px 10px;
+  outline: none;
+}
+.editActions { display: flex; gap: 8px; }
+.editSave, .editCancel {
+  border-radius: 8px;
+  padding: 7px 16px;
+  font: 14px 'Inter', sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.editSave { background: #7c6fcd; color: #ffffff; border: none; }
+.editSave:disabled { background: #d4cdf0; cursor: default; }
+.editCancel { background: transparent; color: #7b7896; border: 1px solid #d4cdf0; }
