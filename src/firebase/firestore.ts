@@ -40,17 +40,29 @@ export async function updateBoard(uid: string, boardId: string, patch: Partial<F
   await updateDoc(doc(db, 'users', uid, 'boards', boardId), patch as Record<string, unknown>);
 }
 
+/** 1 回のまとめ書き込み（バッチ）に入れられる件数の上限は 500。余裕を持たせて区切る */
+const BATCH_LIMIT = 450;
+
 export async function deleteBoard(uid: string, boardId: string): Promise<void> {
-  // カード・エッジも一括削除
+  // カード・エッジも削除する。件数が多くてもバッチの上限を超えないよう区切って書き込む
+  const [cardSnap, edgeSnap] = await Promise.all([
+    getDocs(cardsCol(uid, boardId)),
+    getDocs(edgesCol(uid, boardId)),
+  ]);
+  const refs = [...edgeSnap.docs, ...cardSnap.docs].map(d => d.ref);
+  for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + BATCH_LIMIT).forEach(ref => batch.delete(ref));
+    await batch.commit();
+  }
+  // ボード本体は最後に消す（途中で失敗しても、ボードが一覧から消えてカードだけ残る状態にしない）
+  await deleteDoc(doc(db, 'users', uid, 'boards', boardId));
+}
+
+/** ボードの order をまとめて振り直す（並び替え後に呼ぶ） */
+export async function reorderBoards(uid: string, boards: Board[]): Promise<void> {
   const batch = writeBatch(db);
-
-  const cardSnap = await getDocs(cardsCol(uid, boardId));
-  cardSnap.docs.forEach(d => batch.delete(d.ref));
-
-  const edgeSnap = await getDocs(edgesCol(uid, boardId));
-  edgeSnap.docs.forEach(d => batch.delete(d.ref));
-
-  batch.delete(doc(db, 'users', uid, 'boards', boardId));
+  boards.forEach((b, i) => batch.update(doc(db, 'users', uid, 'boards', b.id), { order: i }));
   await batch.commit();
 }
 

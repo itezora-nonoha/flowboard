@@ -101,3 +101,54 @@
   font-size: 12px;
   color: #9e9bba;
 }
+
+/* ── ボードの管理 ── */
+.boardRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e8e3f5;
+}
+.boardRow:last-of-type { border-bottom: none; }
+
+.boardName {
+  flex: 1;
+  min-width: 0;
+  /* 16px 以上にして iOS の自動ズームを防ぐ */
+  font: 16px 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #2d2b3d;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-right: 4px;
+}
+.boardName:hover { border-color: #e8e3f5; }
+.boardName:focus { outline: none; border-color: #7c6fcd; background: #ffffff; }
+
+.iconBtn {
+  flex-shrink: 0;
+  width: 34px; height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #7b7896;
+  font-size: 16px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.iconBtn:hover:not(:disabled) { background: #ede9f8; color: #7c6fcd; }
+.iconBtn:disabled { color: #d4cdf0; cursor: default; }
+.iconBtn.danger:hover:not(:disabled) { background: #fdeeee; color: #e05252; }
+
+.emptyNote {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #9e9bba;
+}

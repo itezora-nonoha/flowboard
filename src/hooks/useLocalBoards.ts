@@ -77,7 +77,8 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
     setStore(prev => ({
       boards: [...prev.boards, {
         id, uid: 'demo', name, columns: [...DEFAULT_COLUMNS],
-        order: prev.boards.length, createdAt: today(), cards: [], edges: [],
+        order: prev.boards.reduce((max, b) => Math.max(max, b.order), -1) + 1,
+        createdAt: today(), cards: [], edges: [],
       }],
       currentBoardId: id,
     }));
@@ -97,6 +98,16 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
         boards,
         currentBoardId: prev.currentBoardId === boardId ? (boards[0]?.id ?? null) : prev.currentBoardId,
       };
+    });
+  }, []);
+
+  const reorderBoards = useCallback(async (orderedIds: string[]) => {
+    setStore(prev => {
+      const boards = orderedIds
+        .map(id => prev.boards.find(b => b.id === id))
+        .filter((b): b is BoardLocal => b !== undefined)
+        .map((b, i) => ({ ...b, order: i }));
+      return boards.length === prev.boards.length ? { ...prev, boards } : prev;
     });
   }, []);
 
@@ -182,7 +193,7 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
   return {
     boards: store.boards, currentBoard, currentBoardId: store.currentBoardId,
     setCurrentBoardId, loading: false, saving: false,
-    addBoard, renameBoard, removeBoard, updateColumnNames,
+    addBoard, renameBoard, removeBoard, reorderBoards, updateColumnNames,
     addCard, addLinkedCard, removeCard, toggleCardDone, moveCard,
     addEdge, removeEdge, reset,
   };

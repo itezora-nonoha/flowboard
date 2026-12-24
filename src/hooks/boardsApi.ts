@@ -11,6 +11,8 @@ export interface BoardsApi {
   addBoard: (name: string) => Promise<void>;
   renameBoard: (boardId: string, name: string) => Promise<void>;
   removeBoard: (boardId: string) => Promise<void>;
+  /** ボードを指定した ID の順に並べ直す（order を 0 から振り直す） */
+  reorderBoards: (orderedIds: string[]) => Promise<void>;
   updateColumnNames: (columns: string[]) => Promise<void>;
   addCard: (col: number, title: string) => Promise<void>;
   /** カードを追加し、同時に linkTo のカードとつなぐ（向きは列の左右で決まる） */

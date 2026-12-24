@@ -3,7 +3,7 @@ import type { User } from 'firebase/auth';
 import type { Board, Card, Edge, BoardLocal } from '../types';
 import type { BoardsApi } from './boardsApi';
 import {
-  fetchBoards, createBoard, updateBoard, deleteBoard,
+  fetchBoards, createBoard, updateBoard, deleteBoard, reorderBoards as persistBoardOrder,
   fetchCards, newCardId, createCard, createLinkedCard, updateCard, deleteCard, reorderCards,
   fetchEdges, newEdgeId, createEdge, deleteEdge, deleteEdgesForCard,
 } from '../firebase/firestore';
@@ -75,14 +75,15 @@ export function useBoards(user: User | null): BoardsApi {
   const addBoard = useCallback(async (name: string) => {
     if (!uid) return;
     await run(async () => {
-      const order = boards.length;
+      // 削除で欠番が出ても重ならないよう、最大値 + 1 にする
+      const order = boards.reduce((max, b) => Math.max(max, b.order), -1) + 1;
       const id = await createBoard(uid, name, order);
       setBoards(prev => [...prev, { id, name, columns: [...DEFAULT_COLUMNS], order, createdAt: today(), uid }]);
       setCurrentBoardId(id);
       setCards([]);
       setEdges([]);
     });
-  }, [uid, boards.length, run]);
+  }, [uid, boards, run]);
 
   const renameBoard = useCallback(async (boardId: string, name: string) => {
     if (!uid) return;
@@ -99,6 +100,17 @@ export function useBoards(user: User | null): BoardsApi {
       if (currentBoardId === boardId) setCurrentBoardId(next[0]?.id ?? null);
     });
   }, [uid, boards, currentBoardId, run]);
+
+  const reorderBoards = useCallback(async (orderedIds: string[]) => {
+    if (!uid) return;
+    const next = orderedIds
+      .map(id => boards.find(b => b.id === id))
+      .filter((b): b is Board => b !== undefined)
+      .map((b, i) => ({ ...b, order: i }));
+    if (next.length !== boards.length) return;
+    setBoards(next);
+    await run(() => persistBoardOrder(uid, next));
+  }, [uid, boards, run]);
 
   const updateColumnNames = useCallback(async (columns: string[]) => {
     if (!uid || !currentBoardId) return;
@@ -210,7 +222,7 @@ export function useBoards(user: User | null): BoardsApi {
   return {
     boards, currentBoard, currentBoardId, setCurrentBoardId,
     loading, saving,
-    addBoard, renameBoard, removeBoard, updateColumnNames,
+    addBoard, renameBoard, removeBoard, reorderBoards, updateColumnNames,
     addCard, addLinkedCard, removeCard, toggleCardDone, moveCard,
     addEdge, removeEdge,
   };

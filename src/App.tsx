@@ -131,7 +131,15 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
           />
         )}
       </div>
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && (
+        <SettingsDialog
+          boards={boards}
+          onRenameBoard={api.renameBoard}
+          onReorderBoards={api.reorderBoards}
+          onDeleteBoard={api.removeBoard}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
     </div>
   );
 }
