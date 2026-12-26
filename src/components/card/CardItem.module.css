@@ -3,7 +3,7 @@
   background: #ffffff;
   box-shadow: 0 1px 4px rgba(124,111,205,.10), 0 0 0 1px #d4cdf0;
   border-radius: 8px;
-  padding: 10px 38px 10px 14px;
+  padding: 10px 56px 10px 14px;
   cursor: grab;
   transition: box-shadow .15s, opacity .2s, background .2s, transform .1s;
   user-select: none;
@@ -44,11 +44,22 @@
   margin-top: 5px;
 }
 
+/* 右上：完了チェック・メニュー */
+.actions {
+  position: absolute;
+  top: 7px; right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 2;
+}
+
 /* 完了チェック */
 .check {
-  position: absolute;
-  top: 10px; right: 10px;
+  flex-shrink: 0;
   width: 18px; height: 18px;
+  margin-right: 2px;
+  padding: 0;
   border-radius: 50%;
   border: 1.5px solid #d4cdf0;
   background: transparent;
@@ -57,33 +68,57 @@
   align-items: center;
   justify-content: center;
   transition: all .15s;
-  z-index: 2;
 }
 .check:hover { border-color: #34b36a; background: #edfaf3; }
 .check.checked { background: #34b36a; border-color: #34b36a; }
 .check svg { display: none; }
 .check.checked svg { display: block; }
 
-/* 削除ボタン */
-.del {
-  position: absolute;
-  bottom: 8px; right: 9px;
-  background: transparent;
+/* メニューボタン（⋯） */
+.menuBtn {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  padding: 0;
   border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9e9bba;
+  font: 16px/1 'Inter', sans-serif;
   cursor: pointer;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  color: #9e9bba;
-  font-size: 13px;
-  transition: color .15s;
-  z-index: 2;
-  line-height: 1;
-  padding: 2px;
-  font-family: 'Inter', sans-serif;
+  transition: background .15s, color .15s;
 }
-.card:hover .del { display: flex; }
-.del:hover { color: #e05252; }
+.menuBtn:hover, .menuBtnOpen { background: #ede9f8; color: #7c6fcd; }
+
+/* メニュー本体（body 直下に position: fixed で出す） */
+.menu {
+  position: fixed;
+  min-width: 140px;
+  background: #ffffff;
+  border: 1px solid #d4cdf0;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(124,111,205,.2);
+  overflow: hidden;
+  z-index: 300;
+}
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #f0edf9;
+  font: 13px 'Inter', sans-serif;
+  color: #2d2b3d;
+  cursor: pointer;
+}
+.menuItem:last-child { border-bottom: none; }
+.menuItem:hover { background: #ede9f8; }
+.menuDanger { color: #e05252; }
+.menuDanger:hover { background: #fdeeee; }
 
 /* 接続ガイド丸 */
 .port {
