@@ -41,3 +41,6 @@ skills-lock.json
 
 # 個人メモ（コミットしない）
 memo.txt
+
+# Claude 向けの個人ルール（コミットしない）
+CLAUDE.local.md
