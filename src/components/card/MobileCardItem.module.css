@@ -11,6 +11,13 @@
 .card.done .title { text-decoration: line-through; color: #9e9bba; }
 .card.done .date { color: #b6b3cc; }
 
+/* 完了済みを隠す設定で、完了になったばかりのカード：少し表示してから消える（LINGER_MS と同じ 1.5 秒） */
+.card.leaving { animation: leave 1.5s ease-in forwards; }
+@keyframes leave {
+  0%, 60% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
 /* 右端の「＋」と重ならないように余白を空ける */
 .card.hasDrill { padding-right: 26px; }
 

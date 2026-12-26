@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardLocal } from '../../types';
 import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { useLingeringDoneCards } from '../../hooks/useLingeringDoneCards';
 import { AddCard } from '../card/AddCard';
 import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
@@ -38,11 +39,17 @@ export function BoardView({
   const [cardDragId, setCardDragId] = useState<string | null>(null);
   const [addingCol, setAddingCol]   = useState<number | null>(null);
   const [, forceUpdate]             = useState(0);
-  const { toast, showToast }        = useToast();
+  const { toast, showToast, hideToast } = useToast();
   const { settings }                = useDisplaySettings();
 
-  // 「完了済みのカードを隠す」設定のときは、完了済みのカードを描画しない（線も描かれなくなる）
-  const visibleCards = board.cards.filter(c => isCardVisible(c, settings));
+  // 「完了済みのカードを隠す」設定のときは、完了済みのカードを描画しない（線も描かれなくなる）。
+  // ただし完了になったばかりのカードは、少しの間だけ表示してから消す
+  const lingering    = useLingeringDoneCards(board.cards, settings.hideDoneCards);
+  const visibleCards = board.cards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
+
+  // 「元に戻す」はトーストが出た後に押されるので、その時点の最新の関数を呼ぶ
+  const toggleDoneRef = useRef(onToggleDone);
+  useEffect(() => { toggleDoneRef.current = onToggleDone; });
 
   const isLinking = dragLine !== null;
 
@@ -196,12 +203,19 @@ export function BoardView({
                     card={card}
                     hasOutEdges={board.edges.some(e => e.src === card.id)}
                     dragging={cardDragId === card.id}
+                    leaving={settings.hideDoneCards && card.done && lingering.has(card.id)}
                     onToggleDone={() => {
                       if (board.edges.some(e => e.src === card.id)) {
                         showToast('右側の接続先がすべて完了すると、自動で完了になります');
                         return;
                       }
                       onToggleDone(card.id);
+                      if (settings.hideDoneCards && !card.done) {
+                        showToast('完了にしました（完了済みのカードは非表示になります）', {
+                          label: '元に戻す',
+                          onClick: () => toggleDoneRef.current(card.id),
+                        });
+                      }
                     }}
                     onDelete={() => {
                       if (confirm(`「${card.title}」を削除しますか？\n関連する接続線も削除されます。`)) {
@@ -228,7 +242,7 @@ export function BoardView({
         })}
       </div>
 
-      <Toast toast={toast} />
+      <Toast toast={toast} onClose={hideToast} />
     </div>
   );
 }

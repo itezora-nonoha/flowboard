@@ -14,6 +14,8 @@ interface Props {
   menuOpen: boolean;
   /** タイトルを編集中か */
   editing: boolean;
+  /** 完了済みを隠す設定で、完了になったばかり（少し表示してから消す） */
+  leaving: boolean;
   highlighted: boolean;
   onToggleExpand: () => void;
   onToggleMenu: () => void;
@@ -67,7 +69,7 @@ function TitleEditor({ initial, onSave, onCancel }: {
 }
 
 export function MobileCardItem({
-  card, sources, targets, columns, expanded, menuOpen, editing, highlighted,
+  card, sources, targets, columns, expanded, menuOpen, editing, leaving, highlighted,
   onToggleExpand, onToggleMenu, onToggleDone, onJump, onMove, onDelete, onFocus,
   onStartEdit, onSaveTitle, onCancelEdit,
 }: Props) {
@@ -97,6 +99,7 @@ export function MobileCardItem({
         styles.card,
         card.done ? styles.done : '',
         highlighted ? styles.highlighted : '',
+        leaving ? styles.leaving : '',
         canDrill ? styles.hasDrill : '',
       ].join(' ')}
       data-card-id={card.id}

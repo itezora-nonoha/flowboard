@@ -23,6 +23,13 @@
   color: #9e9bba;
 }
 .card.dragging { opacity: .3; cursor: grabbing; }
+
+/* 完了済みを隠す設定で、完了になったばかりのカード：少し表示してから消える（LINGER_MS と同じ 1.5 秒） */
+.card.leaving { animation: leave 1.5s ease-in forwards; }
+@keyframes leave {
+  0%, 60% { opacity: .6; }
+  100%    { opacity: 0; }
+}
 .card.dragOver { box-shadow: 0 0 0 2px #7c6fcd; }
 
 .title {

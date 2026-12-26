@@ -6,6 +6,8 @@ interface Props {
   card: Card;
   hasOutEdges: boolean;
   dragging: boolean;
+  /** 完了済みを隠す設定で、完了になったばかり（少し表示してから消す） */
+  leaving: boolean;
   onToggleDone: () => void;
   onDelete: () => void;
   onPortPointerDown: (e: React.PointerEvent) => void;
@@ -16,7 +18,7 @@ interface Props {
 }
 
 export function CardItem({
-  card, hasOutEdges, dragging,
+  card, hasOutEdges, dragging, leaving,
   onToggleDone, onDelete, onPortPointerDown,
   onDragStart, onDragOver, onDrop, onDragEnd,
 }: Props) {
@@ -25,7 +27,7 @@ export function CardItem({
 
   return (
     <div
-      className={`${styles.card} ${card.done ? styles.done : ''} ${dragging ? styles.dragging : ''}`}
+      className={`${styles.card} ${card.done ? styles.done : ''} ${dragging ? styles.dragging : ''} ${leaving ? styles.leaving : ''}`}
       data-card-id={card.id}
       draggable
       onDragStart={(e) => {

@@ -3,6 +3,7 @@ import type { BoardLocal, Card } from '../../types';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { useLingeringDoneCards } from '../../hooks/useLingeringDoneCards';
 import { isAdjacentCol, orientEdge } from '../../utils/cardOps';
 import { AddCard } from '../card/AddCard';
 import { MobileCardItem } from '../card/MobileCardItem';
@@ -52,12 +53,17 @@ export function MobileBoardView({
   // 「元に戻す」はトーストが出た後に押されるので、その時点の最新の関数を呼ぶ
   const addEdgeRef = useRef(onAddEdge);
   useEffect(() => { addEdgeRef.current = onAddEdge; });
+  const toggleDoneRef = useRef(onToggleDone);
+  useEffect(() => { toggleDoneRef.current = onToggleDone; });
+
+  // 完了になったばかりのカードは、隠す設定でも少しの間だけ表示してから消す
+  const lingering = useLingeringDoneCards(board.cards, settings.hideDoneCards);
 
   const colCount = board.columns.length;
   const col      = Math.min(activeCol, colCount - 1);
   const allColCards = board.cards.filter(c => c.col === col);
   // 「完了済みのカードを隠す」設定のときは、完了済みのカードを一覧に出さない
-  const colCards    = allColCards.filter(c => isCardVisible(c, settings));
+  const colCards    = allColCards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
   const hiddenCount = allColCards.length - colCards.length;
 
   // ── 掘り下げモード ──
@@ -318,6 +324,7 @@ export function MobileBoardView({
                   expanded={expanded.has(card.id)}
                   menuOpen={menuCardId === card.id}
                   editing={editingId === card.id}
+                  leaving={settings.hideDoneCards && card.done && lingering.has(card.id)}
                   highlighted={jump?.id === card.id}
                   onToggleExpand={() => toggleExpand(card.id)}
                   onToggleMenu={() => setMenuCardId(id => (id === card.id ? null : card.id))}
@@ -327,6 +334,12 @@ export function MobileBoardView({
                       return;
                     }
                     onToggleDone(card.id);
+                    if (settings.hideDoneCards && !card.done) {
+                      showToast('完了にしました（完了済みのカードは非表示になります）', {
+                        label: '元に戻す',
+                        onClick: () => toggleDoneRef.current(card.id),
+                      });
+                    }
                   }}
                   onJump={jumpTo}
                   onMove={(toCol) => {
