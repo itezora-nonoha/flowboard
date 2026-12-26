@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Card } from '../../types';
 import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { MenuIcon } from '../ui/Icons';
 import styles from './CardItem.module.css';
 
 interface Props {
@@ -31,7 +32,7 @@ export function CardItem({
   const { settings } = useDisplaySettings();
   const dateLabel = cardDateLabel(card, settings);
 
-  // ── カードのメニュー（⋯） ──
+  // ── カードのメニュー（…） ──
   // 完了済みのカードは半透明で、後ろのカードに重なることもあるため、メニューは body 直下に出す
   const [menuPos, setMenuPos] = useState<MenuPos | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -118,12 +119,7 @@ export function CardItem({
           aria-expanded={menuPos !== null}
           onClick={toggleMenu}
         >
-          {/* 記号の文字（⋯）は環境によってフォントに字形がなく表示されないため、SVG で描く */}
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="3" cy="8" r="1.5" fill="currentColor" />
-            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-            <circle cx="13" cy="8" r="1.5" fill="currentColor" />
-          </svg>
+          <MenuIcon size={16} />
         </button>
       </div>
 

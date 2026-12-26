@@ -13,6 +13,8 @@ export interface DisplaySettings {
   hideDoneCards: boolean;
   /** PC のカード追加で、Enter だけで続けて入力する（オフのときは Shift+Enter で続けて入力する） */
   enterToContinue: boolean;
+  /** ボタンの記号（… や ×）を、フォントの文字ではなく SVG で描く（文字が表示されない環境向け） */
+  svgIcons: boolean;
 }
 
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
@@ -21,6 +23,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   showCheck: true,
   hideDoneCards: false,
   enterToContinue: false,
+  svgIcons: false,
 };
 
 export const DISPLAY_SETTINGS_STORAGE_KEY = 'flowboard-display-settings-v1';

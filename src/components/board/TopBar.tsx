@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import type { User } from 'firebase/auth';
 import type { Board } from '../../types';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { MenuIcon } from '../ui/Icons';
 import styles from './TopBar.module.css';
 
 interface Props {
@@ -73,7 +74,7 @@ export function TopBar({
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            ⋯
+            <MenuIcon size={22} />
           </button>
 
           {menuOpen && (

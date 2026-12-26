@@ -103,6 +103,11 @@
 
 .menuBtn {
   width: 36px; height: 32px;
+  /* アイコン（文字・SVG のどちらでも）を中央に置く */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border-radius: 8px;
   border: none;
   background: transparent;

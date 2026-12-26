@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Card } from '../../types';
 import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { MenuIcon } from '../ui/Icons';
 import styles from './MobileCardItem.module.css';
 
 interface Props {
@@ -141,7 +142,7 @@ export function MobileCardItem({
           {/* カードのメニュー（編集・掘り下げ・列移動・削除） */}
           <div className={styles.menuWrap} data-card-menu>
             <button className={styles.menuBtn} aria-label="カードのメニュー" aria-expanded={menuOpen} onClick={onToggleMenu}>
-              ⋯
+              <MenuIcon size={20} />
             </button>
             {menuOpen && (
               <div className={styles.menu} role="menu">

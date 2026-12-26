@@ -1,0 +1,23 @@
+/* 文字のアイコン：大きさ・太さ・位置はここで調整する */
+.text {
+  display: inline-block;
+  font-family: 'Inter', sans-serif;
+  line-height: 1;
+}
+
+/* 「…」は文字の並ぶ線の上に点が描かれるため、ボタンの中央に見えるよう少し上に寄せる */
+.menu {
+  font-weight: 700;
+  letter-spacing: .02em;
+  transform: translateY(-.25em);
+}
+
+/* 「×」は少しだけ大きく見せる */
+.close {
+  font-weight: 400;
+  transform: scale(1.25);
+}
+
+.svg {
+  display: block;
+}
