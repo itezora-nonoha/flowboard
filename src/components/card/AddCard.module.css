@@ -41,7 +41,15 @@
 }
 .addInput::placeholder { color: #9e9bba; }
 
-.addActions { display: flex; gap: 6px; }
+.addActions { display: flex; align-items: center; gap: 6px; }
+
+/* 続けて入力するキーの案内（PC） */
+.hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: #9e9bba;
+  white-space: nowrap;
+}
 
 .btnConfirm {
   background: #7c6fcd;

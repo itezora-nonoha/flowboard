@@ -236,6 +236,7 @@ export function BoardView({
                 onOpen={() => setAddingCol(colIdx)}
                 onClose={() => setAddingCol(null)}
                 onSubmit={(title) => onAddCard(colIdx, title)}
+                continueKey={settings.enterToContinue ? 'enter' : 'shift-enter'}
               />
             </div>
           );

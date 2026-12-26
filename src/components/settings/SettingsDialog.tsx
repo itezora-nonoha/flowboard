@@ -31,6 +31,16 @@ const SECTIONS: { title: string; options: Option[] }[] = [
       { key: 'showCheck',       label: '完了チェックを表示', note: 'オフにすると、カードを手動で完了にできなくなります' },
     ],
   },
+  {
+    title: '入力（PC）',
+    options: [
+      {
+        key: 'enterToContinue',
+        label: 'Enter だけで続けてカードを入力する',
+        note: 'オフ：Enter で追加して閉じる、Shift+Enter で追加して次を入力。オンにすると入れ替わります',
+      },
+    ],
+  },
 ];
 
 export function SettingsDialog({ boards, onRenameBoard, onReorderBoards, onDeleteBoard, onClose }: Props) {
@@ -86,7 +96,7 @@ export function SettingsDialog({ boards, onRenameBoard, onReorderBoards, onDelet
           </section>
         ))}
 
-        <p className={styles.footnote}>表示の設定はこの端末のブラウザに保存されます。</p>
+        <p className={styles.footnote}>表示・入力の設定はこの端末のブラウザに保存されます。</p>
 
         <section className={styles.section}>
           <h3 className={styles.sectionTitle}>ボードの管理</h3>

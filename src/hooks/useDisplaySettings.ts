@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { Card } from '../types';
 
-/** カードの表示に関する設定（端末ごとに localStorage に保存する） */
+/** 表示・入力に関する設定（端末ごとに localStorage に保存する） */
 export interface DisplaySettings {
   /** カードに作成日を表示する */
   showCreatedAt: boolean;
@@ -11,6 +11,8 @@ export interface DisplaySettings {
   showCheck: boolean;
   /** 完了済みのカード（とそれにつながる接続線）をボードに表示しない */
   hideDoneCards: boolean;
+  /** PC のカード追加で、Enter だけで続けて入力する（オフのときは Shift+Enter で続けて入力する） */
+  enterToContinue: boolean;
 }
 
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
@@ -18,6 +20,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   showCompletedAt: true,
   showCheck: true,
   hideDoneCards: false,
+  enterToContinue: false,
 };
 
 export const DISPLAY_SETTINGS_STORAGE_KEY = 'flowboard-display-settings-v1';
