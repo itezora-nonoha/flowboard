@@ -72,7 +72,12 @@ export function SettingsDialog({ boards, onRenameBoard, onReorderBoards, onDelet
       <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <div className={styles.header}>
           <h2 id="settings-title" className={styles.title}>設定</h2>
-          <button className={styles.close} aria-label="閉じる" onClick={onClose}>✕</button>
+          <button className={styles.close} aria-label="閉じる" onClick={onClose}>
+            {/* 記号の文字（✕）は環境によってフォントに字形がなく表示されないため、SVG で描く */}
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
 
         {SECTIONS.map(({ title, options }) => (

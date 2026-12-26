@@ -39,9 +39,11 @@
   border-radius: 8px;
   background: transparent;
   color: #9e9bba;
-  font-size: 15px;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 .close:hover { background: #ede9f8; color: #7c6fcd; }
 
