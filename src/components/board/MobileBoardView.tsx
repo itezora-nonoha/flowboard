@@ -238,7 +238,8 @@ export function MobileBoardView({
     });
   };
 
-  const addCardForm = showAddCard && (
+  // 点線枠の「カードを追加」ボタンは出さず（フローティングボタンで開く）、入力欄を開いているときだけ表示する
+  const addCardForm = showAddCard && adding && (
     <AddCard
       // 起点が変わったら入力中の文字を持ち越さない
       key={focus?.id ?? 'normal'}
