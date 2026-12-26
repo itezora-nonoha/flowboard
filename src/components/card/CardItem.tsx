@@ -3,11 +3,14 @@ import { createPortal } from 'react-dom';
 import type { Card } from '../../types';
 import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { MenuIcon } from '../ui/Icons';
+import { ProgressPie } from '../ui/ProgressPie';
 import styles from './CardItem.module.css';
 
 interface Props {
   card: Card;
   hasOutEdges: boolean;
+  /** 右側の接続先の完了数（接続先がなければ null） */
+  linkProgress: { done: number; total: number } | null;
   dragging: boolean;
   /** 完了済みを隠す設定で、完了になったばかり（少し表示してから消す） */
   leaving: boolean;
@@ -25,12 +28,14 @@ type MenuPos = { right: number } & ({ top: number } | { bottom: number });
 const MENU_HEIGHT_ESTIMATE = 60;
 
 export function CardItem({
-  card, hasOutEdges, dragging, leaving,
+  card, hasOutEdges, linkProgress, dragging, leaving,
   onToggleDone, onDelete, onPortPointerDown,
   onDragStart, onDragOver, onDrop, onDragEnd,
 }: Props) {
   const { settings } = useDisplaySettings();
   const dateLabel = cardDateLabel(card, settings);
+  // 手動で完了にできない未完了のカードは、点線の枠と接続先の完了割合の扇形で示す（設定で以前の見た目に戻せる）
+  const locked = settings.showLinkProgress && linkProgress !== null && !card.done;
 
   // ── カードのメニュー（…） ──
   // 完了済みのカードは半透明で、後ろのカードに重なることもあるため、メニューは body 直下に出す
@@ -90,16 +95,23 @@ export function CardItem({
         {/* 完了チェック（設定で非表示にできる） */}
         {settings.showCheck && (
           <button
-            className={`${styles.check} ${card.done ? styles.checked : ''}`}
+            className={`${styles.check} ${card.done ? styles.checked : ''} ${locked ? styles.locked : ''}`}
             title={
               hasOutEdges
-                ? '右側の接続先がすべて完了すると自動的に完了になります'
+                ? `右側の接続先がすべて完了すると自動的に完了になります${linkProgress ? `（${linkProgress.done}/${linkProgress.total} 完了）` : ''}`
                 : card.done ? '完了を取り消す' : '完了にする'
             }
-            aria-label={card.done ? '完了を取り消す' : '完了にする'}
+            aria-label={
+              locked && linkProgress
+                ? `接続先 ${linkProgress.total} 件中 ${linkProgress.done} 件完了。すべて完了すると自動で完了になります`
+                : card.done ? '完了を取り消す' : '完了にする'
+            }
             aria-pressed={card.done}
             onClick={(e) => { e.stopPropagation(); onToggleDone(); }}
           >
+            {locked && linkProgress && (
+              <ProgressPie className={styles.pie} done={linkProgress.done} total={linkProgress.total} />
+            )}
             <svg width="10" height="10" viewBox="0 0 10 10">
               <polyline
                 points="1.5,5 4,7.5 8.5,2"

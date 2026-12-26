@@ -9,6 +9,8 @@ export interface DisplaySettings {
   showCompletedAt: boolean;
   /** カードに完了チェックを表示する */
   showCheck: boolean;
+  /** 手動で完了にできないカード（右側に接続先がある）の完了チェックを点線にし、接続先の完了割合を扇形で表示する */
+  showLinkProgress: boolean;
   /** 完了済みのカード（とそれにつながる接続線）をボードに表示しない */
   hideDoneCards: boolean;
   /** PC のカード追加で、Enter だけで続けて入力する（オフのときは Shift+Enter で続けて入力する） */
@@ -21,6 +23,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   showCreatedAt: true,
   showCompletedAt: true,
   showCheck: true,
+  showLinkProgress: true,
   hideDoneCards: false,
   enterToContinue: false,
   svgIcons: false,

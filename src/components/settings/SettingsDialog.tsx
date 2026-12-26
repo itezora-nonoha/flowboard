@@ -43,6 +43,11 @@ const SECTIONS: { title: string; options: Option[] }[] = [
       { key: 'showCreatedAt',   label: '作成日を表示' },
       { key: 'showCompletedAt', label: '完了日を表示', note: 'オフのときは、完了したカードにも作成日を表示します' },
       { key: 'showCheck',       label: '完了チェックを表示', note: 'オフにすると、カードを手動で完了にできなくなります' },
+      {
+        key: 'showLinkProgress',
+        label: '接続先の進み具合を完了チェックに表示',
+        note: '右側に接続先があるカード（手動で完了にできない）の完了チェックを点線にし、接続先の完了した割合を扇形で表示します',
+      },
     ],
   },
   {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Card } from '../../types';
 import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { MenuIcon } from '../ui/Icons';
+import { ProgressPie } from '../ui/ProgressPie';
 import styles from './MobileCardItem.module.css';
 
 interface Props {
@@ -76,6 +77,9 @@ export function MobileCardItem({
 }: Props) {
   const { settings } = useDisplaySettings();
   const dateLabel = cardDateLabel(card, settings);
+  // 手動で完了にできない未完了のカードは、点線の枠と接続先の完了割合の扇形で示す（設定で以前の見た目に戻せる）
+  const locked = settings.showLinkProgress && targets.length > 0 && !card.done;
+  const targetsDone = targets.filter(c => c.done).length;
   const linkCount = sources.length + targets.length;
   const leftCol  = card.col - 1;
   const rightCol = card.col + 1;
@@ -124,11 +128,16 @@ export function MobileCardItem({
           {/* 完了チェック（設定で非表示にできる） */}
           {settings.showCheck && (
             <button
-              className={`${styles.check} ${card.done ? styles.checked : ''}`}
-              aria-label={card.done ? '完了を取り消す' : '完了にする'}
+              className={`${styles.check} ${card.done ? styles.checked : ''} ${locked ? styles.locked : ''}`}
+              aria-label={
+                locked
+                  ? `接続先 ${targets.length} 件中 ${targetsDone} 件完了。すべて完了すると自動で完了になります`
+                  : card.done ? '完了を取り消す' : '完了にする'
+              }
               aria-pressed={card.done}
               onClick={onToggleDone}
             >
+              {locked && <ProgressPie className={styles.pie} done={targetsDone} total={targets.length} />}
               <svg width="12" height="12" viewBox="0 0 10 10">
                 <polyline
                   points="1.5,5 4,7.5 8.5,2"

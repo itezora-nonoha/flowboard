@@ -50,6 +50,15 @@ export function BoardView({
   // ボード固有の設定「新しいカードを上に表示する」：列内の並びを上下反転し、「カードを追加」を列名のすぐ下に出す
   const { newestFirst } = boardSettingsOf(board);
 
+  /** 右側の接続先の完了数（隠しているカードも数える）。接続先がなければ null */
+  const linkProgressOf = (cardId: string) => {
+    const targets = board.edges
+      .filter(e => e.src === cardId)
+      .map(e => board.cards.find(c => c.id === e.tgt))
+      .filter(c => c !== undefined);
+    return targets.length > 0 ? { done: targets.filter(c => c.done).length, total: targets.length } : null;
+  };
+
   // 「元に戻す」はトーストが出た後に押されるので、その時点の最新の関数を呼ぶ
   const toggleDoneRef = useRef(onToggleDone);
   useEffect(() => { toggleDoneRef.current = onToggleDone; });
@@ -219,6 +228,7 @@ export function BoardView({
                     key={card.id}
                     card={card}
                     hasOutEdges={board.edges.some(e => e.src === card.id)}
+                    linkProgress={linkProgressOf(card.id)}
                     dragging={cardDragId === card.id}
                     leaving={settings.hideDoneCards && card.done && lingering.has(card.id)}
                     onToggleDone={() => {
