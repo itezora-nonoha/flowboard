@@ -5,7 +5,7 @@ import styles from './Icons.module.css';
  * ボタンに使う記号のアイコン。
  * 初期値はフォント（Inter）の文字で表示する。環境によって文字が表示されない場合に備え、
  * 設定「アイコンを SVG で表示する」がオンのときは SVG で描いた形に切り替える。
- * 文字は、Google Fonts の Inter に含まれる文字（… U+2026・× U+00D7）を使う。
+ * 文字は、Google Fonts の Inter に含まれる文字（… U+2026・× U+00D7・+ U+002B）を使う。
  * （⋯ U+22EF・✕ U+2715 は Inter の配信範囲に含まれず、環境によって空白になったため使わない）
  */
 
@@ -40,4 +40,17 @@ export function CloseIcon({ size = 14 }: IconProps) {
     );
   }
   return <span className={`${styles.text} ${styles.close}`} style={{ fontSize: size }} aria-hidden="true">×</span>;
+}
+
+/** 追加（プラス） */
+export function PlusIcon({ size = 24 }: IconProps) {
+  const { settings } = useDisplaySettings();
+  if (settings.svgIcons) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={styles.svg}>
+        <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return <span className={`${styles.text} ${styles.plus}`} style={{ fontSize: size }} aria-hidden="true">+</span>;
 }

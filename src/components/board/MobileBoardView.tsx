@@ -11,6 +11,7 @@ import { MobileCardItem } from '../card/MobileCardItem';
 import { MobileLinkCard } from '../card/MobileLinkCard';
 import { Toast } from '../ui/Toast';
 import { FocusBar } from './FocusBar';
+import { PlusIcon } from '../ui/Icons';
 import styles from './MobileBoardView.module.css';
 
 interface Props {
@@ -225,6 +226,18 @@ export function MobileBoardView({
   // モード中に入力欄を出すのは、起点カードより右の列（掘り下げる方向）だけ
   const showAddCard = !focus || col > focus.col;
 
+  /** フローティングボタン：入力欄を開き、入力欄が見える位置までスクロールする */
+  const openAddFromFab = () => {
+    setAdding(true);
+    setMenuCardId(null);
+    setEditingId(null);
+    requestAnimationFrame(() => {
+      scrollRef.current
+        ?.querySelector<HTMLElement>('[data-add-card]')
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  };
+
   const addCardForm = showAddCard && (
     <AddCard
       // 起点が変わったら入力中の文字を持ち越さない
@@ -302,7 +315,7 @@ export function MobileBoardView({
         </div>
 
         <div className={styles.pane} ref={paneRef}>
-          {newestFirst && addCardForm && <div className={styles.addTop}>{addCardForm}</div>}
+          {newestFirst && addCardForm && <div className={styles.addTop} data-add-card>{addCardForm}</div>}
 
           <div className={styles.cards}>
             {colCards.length === 0 && !adding && (
@@ -388,9 +401,16 @@ export function MobileBoardView({
             })}
           </div>
 
-          {!newestFirst && addCardForm}
+          {!newestFirst && addCardForm && <div data-add-card>{addCardForm}</div>}
         </div>
       </div>
+
+      {/* カードを追加するフローティングボタン（カードが増えても、スクロールせずに追加を始められる） */}
+      {showAddCard && !adding && (
+        <button className={styles.fab} aria-label="カードを追加" onClick={openAddFromFab}>
+          <PlusIcon size={26} />
+        </button>
+      )}
 
       <Toast toast={toast} onClose={hideToast} />
     </div>
