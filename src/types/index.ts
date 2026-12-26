@@ -14,6 +14,16 @@ export interface Edge {
   tgt: string;  // card id
 }
 
+/**
+ * ボード固有の設定（PC・スマホ共通。Firestore ではボードのドキュメントの `settings` に入れる）。
+ * 項目を増やすときはここと DEFAULT_BOARD_SETTINGS（utils/boardSettings.ts）に足す。
+ * 保存されていない項目は既定値として扱うので、既存のボードの移行はいらない。
+ */
+export interface BoardSettings {
+  /** カードの並びを上下反転し、新しく追加したカード（order が大きいカード）を上に表示する */
+  newestFirst: boolean;
+}
+
 export interface Board {
   id: string;
   name: string;
@@ -21,6 +31,8 @@ export interface Board {
   order: number;
   createdAt: string;
   uid: string;
+  /** ボード固有の設定。未設定の項目は既定値（boardSettingsOf で補う） */
+  settings?: Partial<BoardSettings>;
 }
 
 // Firestore上の生データ（サブコレクションなのでboardIdは含まない）

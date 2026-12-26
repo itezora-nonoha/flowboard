@@ -5,6 +5,7 @@ import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { useLingeringDoneCards } from '../../hooks/useLingeringDoneCards';
 import { isAdjacentCol, orientEdge } from '../../utils/cardOps';
+import { boardSettingsOf } from '../../utils/boardSettings';
 import { AddCard } from '../card/AddCard';
 import { MobileCardItem } from '../card/MobileCardItem';
 import { MobileLinkCard } from '../card/MobileLinkCard';
@@ -63,7 +64,10 @@ export function MobileBoardView({
   const col      = Math.min(activeCol, colCount - 1);
   const allColCards = board.cards.filter(c => c.col === col);
   // 「完了済みのカードを隠す」設定のときは、完了済みのカードを一覧に出さない
-  const colCards    = allColCards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
+  const visibleAsc  = allColCards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
+  // ボード固有の設定「新しいカードを上に表示する」：並びを上下反転し、「カードを追加」を一覧の先頭に出す
+  const { newestFirst } = boardSettingsOf(board);
+  const colCards    = newestFirst ? [...visibleAsc].reverse() : visibleAsc;
   const hiddenCount = allColCards.length - colCards.length;
 
   // ── 掘り下げモード ──
@@ -221,6 +225,19 @@ export function MobileBoardView({
   // モード中に入力欄を出すのは、起点カードより右の列（掘り下げる方向）だけ
   const showAddCard = !focus || col > focus.col;
 
+  const addCardForm = showAddCard && (
+    <AddCard
+      // 起点が変わったら入力中の文字を持ち越さない
+      key={focus?.id ?? 'normal'}
+      open={adding}
+      onOpen={() => { setAdding(true); setMenuCardId(null); setEditingId(null); }}
+      onClose={() => setAdding(false)}
+      onSubmit={(title) => (focus ? addLinked(title) : onAddCard(col, title))}
+      keepOpen={focus !== null}
+      placeholder={focus ? 'つなげるカードのタイトルを入力…' : undefined}
+    />
+  );
+
   return (
     <div className={styles.root}>
       {focus && (
@@ -285,6 +302,8 @@ export function MobileBoardView({
         </div>
 
         <div className={styles.pane} ref={paneRef}>
+          {newestFirst && addCardForm && <div className={styles.addTop}>{addCardForm}</div>}
+
           <div className={styles.cards}>
             {colCards.length === 0 && !adding && (
               <p className={styles.empty}>
@@ -369,18 +388,7 @@ export function MobileBoardView({
             })}
           </div>
 
-          {showAddCard && (
-            <AddCard
-              // 起点が変わったら入力中の文字を持ち越さない
-              key={focus?.id ?? 'normal'}
-              open={adding}
-              onOpen={() => { setAdding(true); setMenuCardId(null); setEditingId(null); }}
-              onClose={() => setAdding(false)}
-              onSubmit={(title) => (focus ? addLinked(title) : onAddCard(col, title))}
-              keepOpen={focus !== null}
-              placeholder={focus ? 'つなげるカードのタイトルを入力…' : undefined}
-            />
-          )}
+          {!newestFirst && addCardForm}
         </div>
       </div>
 

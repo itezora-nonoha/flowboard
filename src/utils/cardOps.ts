@@ -39,3 +39,22 @@ export function orientEdge(a: Card, b: Card): { src: string; tgt: string } {
 export function isAdjacentCol(colA: number, colB: number): boolean {
   return Math.abs(colA - colB) === 1;
 }
+
+/**
+ * 並びを上下反転して表示している列（新しい順）でのドロップ位置を、moveCardInList の beforeId に変換する。
+ *  - カードの上にドロップ：見た目ではそのカードの「上」＝データ上はそのカードの「後ろ」に入れる
+ *  - 列の空いている所にドロップ：見た目の一番下＝データ上はその列の先頭に入れる
+ */
+export function beforeIdForReversed(
+  cards: Card[],
+  movingId: string,
+  toCol: number,
+  targetId: string | null,
+): string | null {
+  const rest = cards.filter(c => c.id !== movingId);
+  if (targetId) {
+    const i = rest.findIndex(c => c.id === targetId);
+    return i === -1 ? null : (rest[i + 1]?.id ?? null);
+  }
+  return rest.find(c => c.col === toCol)?.id ?? null;
+}

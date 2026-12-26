@@ -7,7 +7,8 @@ import { AddCard } from '../card/AddCard';
 import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
 import { Toast } from '../ui/Toast';
-import { isAdjacentCol } from '../../utils/cardOps';
+import { beforeIdForReversed, isAdjacentCol } from '../../utils/cardOps';
+import { boardSettingsOf } from '../../utils/boardSettings';
 import styles from './BoardView.module.css';
 
 interface DragLine {
@@ -46,6 +47,8 @@ export function BoardView({
   // ただし完了になったばかりのカードは、少しの間だけ表示してから消す
   const lingering    = useLingeringDoneCards(board.cards, settings.hideDoneCards);
   const visibleCards = board.cards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
+  // ボード固有の設定「新しいカードを上に表示する」：列内の並びを上下反転し、「カードを追加」を列名のすぐ下に出す
+  const { newestFirst } = boardSettingsOf(board);
 
   // 「元に戻す」はトーストが出た後に押されるので、その時点の最新の関数を呼ぶ
   const toggleDoneRef = useRef(onToggleDone);
@@ -137,13 +140,15 @@ export function BoardView({
     setCardDragId(cardId);
   };
 
-  const handleCardDrop = (e: React.DragEvent, toCol: number, beforeId: string | null) => {
+  /** @param targetId ドロップ先のカード（列の空いている所なら null） */
+  const handleCardDrop = (e: React.DragEvent, toCol: number, targetId: string | null) => {
     e.preventDefault();
     e.stopPropagation();  // カード上のドロップが列側のハンドラにも伝わって二重に動くのを防ぐ
     const id = cardDragId;
     setCardDragId(null);
-    if (!id || beforeId === id) return;
-    onMoveCard(id, toCol, beforeId);
+    if (!id || targetId === id) return;
+    // 通常はドロップ先のカードの手前（列の空いている所なら末尾）。新しい順の表示では見た目どおりの位置に変換する
+    onMoveCard(id, toCol, newestFirst ? beforeIdForReversed(board.cards, id, toCol, targetId) : targetId);
   };
 
   return (
@@ -163,8 +168,18 @@ export function BoardView({
 
       <div className={styles.board} ref={boardRef}>
         {board.columns.map((colName, colIdx) => {
-          const colCards = visibleCards.filter(c => c.col === colIdx);
+          const colCardsAsc = visibleCards.filter(c => c.col === colIdx);
+          const colCards    = newestFirst ? [...colCardsAsc].reverse() : colCardsAsc;
           const hiddenCount = board.cards.filter(c => c.col === colIdx).length - colCards.length;
+          const addCard = (
+            <AddCard
+              open={addingCol === colIdx}
+              onOpen={() => setAddingCol(colIdx)}
+              onClose={() => setAddingCol(null)}
+              onSubmit={(title) => onAddCard(colIdx, title)}
+              continueKey={settings.enterToContinue ? 'enter' : 'shift-enter'}
+            />
+          );
 
           return (
             <div
@@ -195,6 +210,8 @@ export function BoardView({
                   {colCards.length}
                 </span>
               </div>
+
+              {newestFirst && <div className={styles.addTop}>{addCard}</div>}
 
               <div className={styles.cards}>
                 {colCards.map(card => (
@@ -231,13 +248,7 @@ export function BoardView({
                 ))}
               </div>
 
-              <AddCard
-                open={addingCol === colIdx}
-                onOpen={() => setAddingCol(colIdx)}
-                onClose={() => setAddingCol(null)}
-                onSubmit={(title) => onAddCard(colIdx, title)}
-                continueKey={settings.enterToContinue ? 'enter' : 'shift-enter'}
-              />
+              {!newestFirst && addCard}
             </div>
           );
         })}

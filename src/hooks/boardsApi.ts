@@ -1,4 +1,4 @@
-import type { Board, BoardLocal } from '../types';
+import type { Board, BoardLocal, BoardSettings } from '../types';
 
 /** Firestore版(useBoards)とデモ版(useLocalBoards)が共通で満たすインターフェース */
 export interface BoardsApi {
@@ -13,6 +13,8 @@ export interface BoardsApi {
   removeBoard: (boardId: string) => Promise<void>;
   /** ボードを指定した ID の順に並べ直す（order を 0 から振り直す） */
   reorderBoards: (orderedIds: string[]) => Promise<void>;
+  /** ボード固有の設定を変更する（指定した項目だけを書き換える） */
+  updateBoardSettings: (boardId: string, patch: Partial<BoardSettings>) => Promise<void>;
   updateColumnNames: (columns: string[]) => Promise<void>;
   addCard: (col: number, title: string) => Promise<void>;
   /** カードを追加し、同時に linkTo のカードとつなぐ（向きは列の左右で決まる） */

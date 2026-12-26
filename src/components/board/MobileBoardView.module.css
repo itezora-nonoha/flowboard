@@ -135,3 +135,7 @@
   font-size: 14px;
   color: #9e9bba;
 }
+
+/* 新しい順の表示で、一覧の先頭に置く「カードを追加」 */
+.addTop { margin-bottom: 12px; }
+.addTop > :first-child { margin-top: 0; }

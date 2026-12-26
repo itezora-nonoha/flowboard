@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './config';
 import { toJstDateStr, today } from '../utils/date';
-import type { Board, Card, Edge, FirestoreBoard, FirestoreCard, FirestoreEdge } from '../types';
+import type { Board, BoardSettings, Card, Edge, FirestoreBoard, FirestoreCard, FirestoreEdge } from '../types';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -57,6 +57,16 @@ export async function deleteBoard(uid: string, boardId: string): Promise<void> {
   }
   // ボード本体は最後に消す（途中で失敗しても、ボードが一覧から消えてカードだけ残る状態にしない）
   await deleteDoc(doc(db, 'users', uid, 'boards', boardId));
+}
+
+/**
+ * ボード固有の設定を書き換える。`settings.項目名` の形で指定した項目だけを更新するので、
+ * ほかの設定項目（他の端末で追加された項目を含む）を上書きしない。
+ */
+export async function updateBoardSettings(uid: string, boardId: string, patch: Partial<BoardSettings>): Promise<void> {
+  const fields = Object.fromEntries(Object.entries(patch).map(([key, value]) => [`settings.${key}`, value]));
+  if (Object.keys(fields).length === 0) return;
+  await updateDoc(doc(db, 'users', uid, 'boards', boardId), fields);
 }
 
 /** ボードの order をまとめて振り直す（並び替え後に呼ぶ） */

@@ -135,6 +135,8 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
       {settingsOpen && (
         <SettingsDialog
           boards={boards}
+          currentBoard={boards.find(b => b.id === currentBoardId) ?? null}
+          onUpdateBoardSettings={api.updateBoardSettings}
           onRenameBoard={api.renameBoard}
           onReorderBoards={api.reorderBoards}
           onDeleteBoard={api.removeBoard}

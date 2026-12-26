@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { BoardLocal, Card, Edge } from '../types';
+import type { BoardLocal, BoardSettings, Card, Edge } from '../types';
 import type { BoardsApi } from './boardsApi';
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
@@ -111,6 +111,13 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
     });
   }, []);
 
+  const updateBoardSettings = useCallback(async (boardId: string, patch: Partial<BoardSettings>) => {
+    setStore(prev => ({
+      ...prev,
+      boards: prev.boards.map(b => (b.id === boardId ? { ...b, settings: { ...b.settings, ...patch } } : b)),
+    }));
+  }, []);
+
   const updateColumnNames = useCallback(async (columns: string[]) => {
     updateCurrent(b => ({ ...b, columns }));
   }, [updateCurrent]);
@@ -197,7 +204,7 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
   return {
     boards: store.boards, currentBoard, currentBoardId: store.currentBoardId,
     setCurrentBoardId, loading: false, saving: false,
-    addBoard, renameBoard, removeBoard, reorderBoards, updateColumnNames,
+    addBoard, renameBoard, removeBoard, reorderBoards, updateBoardSettings, updateColumnNames,
     addCard, addLinkedCard, removeCard, renameCard, toggleCardDone, moveCard,
     addEdge, removeEdge, reset,
   };

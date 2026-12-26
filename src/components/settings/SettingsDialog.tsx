@@ -1,11 +1,15 @@
 import { useEffect } from 'react';
-import type { Board } from '../../types';
+import type { Board, BoardSettings } from '../../types';
+import { boardSettingsOf } from '../../utils/boardSettings';
 import { useDisplaySettings, type DisplaySettings } from '../../hooks/useDisplaySettings';
 import { CloseIcon } from '../ui/Icons';
 import styles from './SettingsDialog.module.css';
 
 interface Props {
   boards: Board[];
+  /** 表示中のボード（「このボードの設定」の対象） */
+  currentBoard: Board | null;
+  onUpdateBoardSettings: (boardId: string, patch: Partial<BoardSettings>) => void;
   onRenameBoard: (boardId: string, name: string) => void;
   onReorderBoards: (orderedIds: string[]) => void;
   onDeleteBoard: (boardId: string) => void;
@@ -16,6 +20,15 @@ interface Props {
 const BOARD_NAME_MAX = 40;
 
 interface Option { key: keyof DisplaySettings; label: string; note?: string }
+
+/** ボード固有の設定（PC・スマホ共通。ボードのデータに保存する） */
+const BOARD_OPTIONS: { key: keyof BoardSettings; label: string; note?: string }[] = [
+  {
+    key: 'newestFirst',
+    label: '新しいカードを上に表示する',
+    note: '列内のカードの並びを上下反転し、「カードを追加」を列名のすぐ下に表示します',
+  },
+];
 
 const SECTIONS: { title: string; options: Option[] }[] = [
   {
@@ -54,7 +67,9 @@ const SECTIONS: { title: string; options: Option[] }[] = [
   },
 ];
 
-export function SettingsDialog({ boards, onRenameBoard, onReorderBoards, onDeleteBoard, onClose }: Props) {
+export function SettingsDialog({
+  boards, currentBoard, onUpdateBoardSettings, onRenameBoard, onReorderBoards, onDeleteBoard, onClose,
+}: Props) {
   const { settings, updateSetting } = useDisplaySettings();
 
   // Esc で閉じる
@@ -87,6 +102,28 @@ export function SettingsDialog({ boards, onRenameBoard, onReorderBoards, onDelet
             <CloseIcon size={16} />
           </button>
         </div>
+
+        {currentBoard && (
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>このボードの設定（{currentBoard.name}）</h3>
+            {BOARD_OPTIONS.map(({ key, label, note }) => (
+              <label key={key} className={styles.row}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>{label}</span>
+                  {note && <span className={styles.rowNote}>{note}</span>}
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className={styles.switch}
+                  checked={boardSettingsOf(currentBoard)[key]}
+                  onChange={(e) => onUpdateBoardSettings(currentBoard.id, { [key]: e.target.checked })}
+                />
+              </label>
+            ))}
+            <p className={styles.footnote}>このボードだけの設定です。PC とスマホで共通です。</p>
+          </section>
+        )}
 
         {SECTIONS.map(({ title, options }) => (
           <section key={title} className={styles.section}>

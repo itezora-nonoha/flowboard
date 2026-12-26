@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { User } from 'firebase/auth';
-import type { Board, Card, Edge, BoardLocal } from '../types';
+import type { Board, BoardSettings, Card, Edge, BoardLocal } from '../types';
 import type { BoardsApi } from './boardsApi';
 import {
   fetchBoards, createBoard, updateBoard, deleteBoard, reorderBoards as persistBoardOrder,
+  updateBoardSettings as persistBoardSettings,
   fetchCards, newCardId, createCard, createLinkedCard, updateCard, deleteCard, reorderCards,
   fetchEdges, newEdgeId, createEdge, deleteEdge, deleteEdgesForCard,
 } from '../firebase/firestore';
@@ -111,6 +112,12 @@ export function useBoards(user: User | null): BoardsApi {
     setBoards(next);
     await run(() => persistBoardOrder(uid, next));
   }, [uid, boards, run]);
+
+  const updateBoardSettings = useCallback(async (boardId: string, patch: Partial<BoardSettings>) => {
+    if (!uid) return;
+    setBoards(prev => prev.map(b => (b.id === boardId ? { ...b, settings: { ...b.settings, ...patch } } : b)));
+    await run(() => persistBoardSettings(uid, boardId, patch));
+  }, [uid, run]);
 
   const updateColumnNames = useCallback(async (columns: string[]) => {
     if (!uid || !currentBoardId) return;
@@ -228,7 +235,7 @@ export function useBoards(user: User | null): BoardsApi {
   return {
     boards, currentBoard, currentBoardId, setCurrentBoardId,
     loading, saving,
-    addBoard, renameBoard, removeBoard, reorderBoards, updateColumnNames,
+    addBoard, renameBoard, removeBoard, reorderBoards, updateBoardSettings, updateColumnNames,
     addCard, addLinkedCard, removeCard, renameCard, toggleCardDone, moveCard,
     addEdge, removeEdge,
   };
