@@ -261,3 +261,10 @@
 .editSave { background: #7c6fcd; color: #ffffff; border: none; }
 .editSave:disabled { background: #d4cdf0; cursor: default; }
 .editCancel { background: transparent; color: #7b7896; border: 1px solid #d4cdf0; }
+
+/* キーボード操作時のフォーカスリング。ブラウザ標準（outline-style: auto）は中身のはみ出し
+   （文字のアイコンの「…」など）まで囲んで形がゆがむため、ボタンの外形に沿う実線にする */
+.menuBtn:focus-visible {
+  outline: 2px solid #7c6fcd;
+  outline-offset: 1px;
+}

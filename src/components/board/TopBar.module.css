@@ -279,3 +279,10 @@
   transition: background .15s, color .15s;
 }
 .settingsBtn:hover { background: #ede9f8; color: #7c6fcd; }
+
+/* キーボード操作時のフォーカスリング。ブラウザ標準（outline-style: auto）は中身のはみ出し
+   （文字のアイコンの「…」など）まで囲んで形がゆがむため、ボタンの外形に沿う実線にする */
+.menuBtn:focus-visible {
+  outline: 2px solid #7c6fcd;
+  outline-offset: 1px;
+}

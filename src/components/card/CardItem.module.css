@@ -148,3 +148,11 @@
 @media (hover: none) {
   .port { transform: translateY(-50%) scale(1); }
 }
+
+/* キーボード操作時のフォーカスリング。ブラウザ標準（outline-style: auto）は中身のはみ出し
+   （文字のアイコンの「…」など）まで囲んで形がゆがむため、ボタンの外形に沿う実線にする */
+.menuBtn:focus-visible,
+.check:focus-visible {
+  outline: 2px solid #7c6fcd;
+  outline-offset: 1px;
+}

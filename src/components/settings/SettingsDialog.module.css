@@ -154,3 +154,10 @@
   font-size: 13px;
   color: #9e9bba;
 }
+
+/* キーボード操作時のフォーカスリング。ブラウザ標準（outline-style: auto）は中身のはみ出し
+   （文字のアイコンの「…」など）まで囲んで形がゆがむため、ボタンの外形に沿う実線にする */
+.close:focus-visible {
+  outline: 2px solid #7c6fcd;
+  outline-offset: 1px;
+}
