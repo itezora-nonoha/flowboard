@@ -1,7 +1,6 @@
 import type { BoardLocal, Card, Edge } from '../types';
 import { daysAgo } from './date';
-
-export const DEFAULT_COLUMNS = ['やりたいこと', 'こなすべき小タスク', 'アウトプット'] as const;
+import { COLUMN_TEMPLATES, DEFAULT_COLUMNS } from './columnTemplates';
 
 
 type CardSeed = [key: string, col: number, title: string, daysAgo: number];
@@ -25,6 +24,11 @@ function build(
   return { id, uid: 'demo', name, columns: [...columns], order, createdAt: daysAgo(10), cards, edges };
 }
 
+/** 「ドキュメントづくり」テンプレートの列名 */
+function documentColumns(): readonly string[] {
+  return COLUMN_TEMPLATES.find(t => t.id === 'document')?.columns ?? DEFAULT_COLUMNS;
+}
+
 /** デモモード用のサンプルボード */
 export function createSampleBoards(): BoardLocal[] {
   return [
@@ -41,9 +45,7 @@ export function createSampleBoards(): BoardLocal[] {
       ['a1', 'b1'], ['a1', 'b2'], ['a2', 'b3'], ['a3', 'b4'],
       ['b1', 'c1'], ['b2', 'c1'], ['b3', 'c1'], ['b4', 'c1'],
     ]),
-    build('sample-requirements', '要件定義書づくり', [
-      '疑問・検討しておくべき事項', '文章や図への落とし込み', 'ドキュメントとしての整理',
-    ], 1, [
+    build('sample-requirements', '要件定義書づくり', documentColumns(), 1, [
       ['a1', 0, '認証方式を決める', 5],
       ['a2', 0, 'データの保存先を決める', 5],
       ['b1', 1, '認証フロー図を描く', 4],

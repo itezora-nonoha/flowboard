@@ -4,7 +4,7 @@ import type { BoardsApi } from './boardsApi';
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
 import { isAdjacentCol, moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
-import { createSampleBoards, DEFAULT_COLUMNS } from '../utils/sampleData';
+import { createSampleBoards } from '../utils/sampleData';
 
 /**
  * デモモード用: Firebaseを使わず、データをこのブラウザのlocalStorageに保存する。
@@ -72,11 +72,11 @@ export function useLocalBoards(): BoardsApi & { reset: () => void } {
   }, []);
 
   // ── ボード ──
-  const addBoard = useCallback(async (name: string) => {
+  const addBoard = useCallback(async (name: string, columns: readonly string[]) => {
     const id = newId();
     setStore(prev => ({
       boards: [...prev.boards, {
-        id, uid: 'demo', name, columns: [...DEFAULT_COLUMNS],
+        id, uid: 'demo', name, columns: [...columns],
         order: prev.boards.reduce((max, b) => Math.max(max, b.order), -1) + 1,
         createdAt: today(), cards: [], edges: [],
       }],

@@ -8,7 +8,8 @@ export interface BoardsApi {
   setCurrentBoardId: (id: string) => void;
   loading: boolean;
   saving: boolean;
-  addBoard: (name: string) => Promise<void>;
+  /** ボードを作成し、そのボードに切り替える */
+  addBoard: (name: string, columns: readonly string[]) => Promise<void>;
   renameBoard: (boardId: string, name: string) => Promise<void>;
   removeBoard: (boardId: string) => Promise<void>;
   /** ボードを指定した ID の順に並べ直す（order を 0 から振り直す） */

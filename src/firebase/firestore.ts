@@ -26,10 +26,10 @@ export async function fetchBoards(uid: string): Promise<Board[]> {
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as FirestoreBoard) }));
 }
 
-export async function createBoard(uid: string, name: string, order: number): Promise<string> {
+export async function createBoard(uid: string, name: string, order: number, columns: string[]): Promise<string> {
   const data: FirestoreBoard = {
     uid, name, order,
-    columns: ['やりたいこと', 'こなすべき小タスク', 'アウトプット'],
+    columns,
     createdAt: today(),
   };
   const ref = await addDoc(boardsCol(uid), data);

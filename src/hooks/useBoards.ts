@@ -11,7 +11,6 @@ import {
 import { recomputeDone } from '../utils/completion';
 import { today } from '../utils/date';
 import { isAdjacentCol, moveCardInList, nextOrder, orientEdge } from '../utils/cardOps';
-import { DEFAULT_COLUMNS } from '../utils/sampleData';
 
 /** 完了状態が変わったカード */
 function doneDiff(before: Card[], after: Card[]) {
@@ -73,13 +72,13 @@ export function useBoards(user: User | null): BoardsApi {
   }, [uid, currentBoardId]);
 
   // ── ボード操作 ──
-  const addBoard = useCallback(async (name: string) => {
+  const addBoard = useCallback(async (name: string, columns: readonly string[]) => {
     if (!uid) return;
     await run(async () => {
       // 削除で欠番が出ても重ならないよう、最大値 + 1 にする
       const order = boards.reduce((max, b) => Math.max(max, b.order), -1) + 1;
-      const id = await createBoard(uid, name, order);
-      setBoards(prev => [...prev, { id, name, columns: [...DEFAULT_COLUMNS], order, createdAt: today(), uid }]);
+      const id = await createBoard(uid, name, order, [...columns]);
+      setBoards(prev => [...prev, { id, name, columns: [...columns], order, createdAt: today(), uid }]);
       setCurrentBoardId(id);
       setCards([]);
       setEdges([]);

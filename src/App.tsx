@@ -13,6 +13,7 @@ import { MobileBoardView } from './components/board/MobileBoardView';
 import { ProgressBar } from './components/board/ProgressBar';
 import { LoadingSpinner, EmptyBoardState } from './components/ui/EmptyState';
 import { SettingsDialog } from './components/settings/SettingsDialog';
+import { NewBoardDialog } from './components/board/NewBoardDialog';
 import { DisplaySettingsProvider } from './components/settings/DisplaySettingsProvider';
 import './App.css';
 
@@ -77,12 +78,9 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
   const { boards, currentBoard, currentBoardId, setCurrentBoardId, loading, saving } = api;
   const isMobile = useIsMobile();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [newBoardOpen, setNewBoardOpen] = useState(false);
 
-  const handleAddBoard = async () => {
-    const name = prompt('新しいボード名を入力してください');
-    if (!name?.trim()) return;
-    await api.addBoard(name.trim());
-  };
+  const handleAddBoard = () => setNewBoardOpen(true);
 
   return (
     <div className="app">
@@ -141,6 +139,15 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
           onReorderBoards={api.reorderBoards}
           onDeleteBoard={api.removeBoard}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+      {newBoardOpen && (
+        <NewBoardDialog
+          onCreate={(name, columns) => {
+            setNewBoardOpen(false);
+            void api.addBoard(name, columns);
+          }}
+          onClose={() => setNewBoardOpen(false)}
         />
       )}
     </div>
