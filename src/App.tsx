@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { isFirebaseConfigured } from './firebase/config';
 import { useAuth } from './hooks/useAuth';
@@ -69,6 +69,24 @@ function DemoApp({ onExitDemo }: { onExitDemo?: () => void }) {
   return <Workspace api={api} onResetDemo={reset} onExitDemo={onExitDemo} />;
 }
 
+/** ボードの切り替えの履歴の 1 件：離れたボードと、そのとき見ていた列 */
+interface BoardVisit { boardId: string; col: number }
+
+/**
+ * 戻れるボードの履歴に整える。
+ * 削除されたボードを外し、続けて同じボードが並んだら 1 つにまとめ、末尾の表示中のボードは外す。
+ */
+function normalizeBoardHistory(history: BoardVisit[], boards: { id: string }[], currentBoardId: string | null): BoardVisit[] {
+  const result: BoardVisit[] = [];
+  for (const visit of history) {
+    if (!boards.some(b => b.id === visit.boardId)) continue;
+    if (result.length > 0 && result[result.length - 1].boardId === visit.boardId) result[result.length - 1] = visit;
+    else result.push(visit);
+  }
+  while (result.length > 0 && result[result.length - 1].boardId === currentBoardId) result.pop();
+  return result;
+}
+
 interface WorkspaceProps {
   api: BoardsApi;
   user?: User;
@@ -85,6 +103,37 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
 
   const handleAddBoard = () => setNewBoardOpen(true);
 
+  // ── ボードの切り替えの履歴（戻る操作で前のボードに戻る） ──
+  // 離れたときに見ていた列（スマホ）も覚えておき、戻ったときにその列を表示する
+  const [boardHistory, setBoardHistory] = useState<BoardVisit[]>([]);
+  const [initialView, setInitialView]   = useState<BoardVisit | null>(null);
+  const colByBoard = useRef(new Map<string, number>());
+  const handleActiveColChange = useCallback((col: number) => {
+    if (currentBoardId) colByBoard.current.set(currentBoardId, col);
+  }, [currentBoardId]);
+
+  /** ユーザーの操作でボードを切り替える前に、今のボードを履歴に残す */
+  const rememberCurrentBoard = () => {
+    if (!currentBoardId) return;
+    setBoardHistory(prev => [...prev, { boardId: currentBoardId, col: colByBoard.current.get(currentBoardId) ?? 0 }]);
+  };
+  const selectBoard = (id: string) => {
+    if (id === currentBoardId) return;
+    rememberCurrentBoard();
+    setInitialView(null);
+    setCurrentBoardId(id);
+  };
+
+  // 削除などで戻れなくなったボードは履歴から外す
+  const validHistory = normalizeBoardHistory(boardHistory, boards, currentBoardId);
+  useBackHandler(validHistory.length, () => {
+    const visit = validHistory[validHistory.length - 1];
+    setBoardHistory(validHistory.slice(0, -1));
+    if (!visit) return;
+    setInitialView(visit);
+    setCurrentBoardId(visit.boardId);
+  });
+
   // 戻る操作でダイアログを閉じる
   useBackHandler(settingsOpen ? 1 : 0, () => setSettingsOpen(false));
   useBackHandler(newBoardOpen ? 1 : 0, () => setNewBoardOpen(false));
@@ -96,7 +145,7 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
         currentBoardId={currentBoardId}
         user={user ?? null}
         saving={saving}
-        onSelectBoard={setCurrentBoardId}
+        onSelectBoard={selectBoard}
         onAddBoard={handleAddBoard}
         onSignOut={onSignOut}
         onResetDemo={onResetDemo}
@@ -113,6 +162,8 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
           <MobileBoardView
             key={currentBoard.id}
             board={currentBoard}
+            initialCol={initialView?.boardId === currentBoard.id ? initialView.col : 0}
+            onActiveColChange={handleActiveColChange}
             onUpdateColumns={api.updateColumnNames}
             onAddCard={api.addCard}
             onAddLinkedCard={api.addLinkedCard}
@@ -152,6 +203,8 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
         <NewBoardDialog
           onCreate={(name, columns) => {
             setNewBoardOpen(false);
+            rememberCurrentBoard();
+            setInitialView(null);
             void api.addBoard(name, columns);
           }}
           onClose={() => setNewBoardOpen(false)}

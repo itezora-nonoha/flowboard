@@ -26,6 +26,10 @@ interface Props {
   onMoveCard: (cardId: string, toCol: number, beforeId: string | null) => void;
   onAddEdge: (src: string, tgt: string) => void;
   onRemoveEdge: (edgeId: string) => void;
+  /** 最初に表示する列（戻る操作で前のボードに戻ったとき、離れたときの列を表示する） */
+  initialCol?: number;
+  /** 表示中の列が変わったときに呼ぶ */
+  onActiveColChange?: (col: number) => void;
 }
 
 /**
@@ -35,13 +39,15 @@ interface Props {
  */
 export function MobileBoardView({
   board, onUpdateColumns, onAddCard, onAddLinkedCard, onDeleteCard, onRenameCard, onToggleDone, onMoveCard,
-  onAddEdge, onRemoveEdge,
+  onAddEdge, onRemoveEdge, initialCol = 0, onActiveColChange,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabsRef   = useRef<HTMLDivElement>(null);
   const paneRef   = useRef<HTMLDivElement>(null);
 
-  const [activeCol, setActiveCol]   = useState(0);
+  const [activeCol, setActiveCol]   = useState(initialCol);
+  /** 戻る操作で戻る先の列（同じボードの中では「1つ前の列」だけを覚える）。掘り下げモード中は覚えない */
+  const [backCol, setBackCol]       = useState<number | null>(null);
   const [adding, setAdding]         = useState(false);
   const [expanded, setExpanded]     = useState<ReadonlySet<string>>(new Set());
   const [menuCardId, setMenuCardId] = useState<string | null>(null);
@@ -90,6 +96,7 @@ export function MobileBoardView({
 
   const switchCol = (next: number | null) => {
     if (next === null || !navigable(next)) return;
+    if (!focus && next !== col) setBackCol(col);
     setActiveCol(next);
     setAdding(false);
     setMenuCardId(null);
@@ -118,6 +125,9 @@ export function MobileBoardView({
     );
   }, [col]);
 
+  // 表示中の列を親に知らせる（ボードを切り替えて戻ってきたときに、この列を表示するため）
+  useEffect(() => { onActiveColChange?.(col); }, [col, onActiveColChange]);
+
   // 選択中の列のタブが見えるように横スクロールする（列名が長い場合）
   useEffect(() => {
     tabsRef.current
@@ -133,6 +143,7 @@ export function MobileBoardView({
       showToast('完了済みのカードは非表示にしています（設定で変更できます）');
       return;
     }
+    if (!focus && target.col !== col) setBackCol(col);
     setActiveCol(target.col);
     setAdding(false);
     setMenuCardId(null);
@@ -176,6 +187,7 @@ export function MobileBoardView({
     if (!target || colCount < 2) return;
     const hasRight = target.col + 1 < colCount;
     setFocusPath(newPath.map(c => c.id));
+    setBackCol(null);
     setActiveCol(hasRight ? target.col + 1 : target.col - 1);
     setAdding(hasRight);
     setMenuCardId(null);
@@ -229,6 +241,16 @@ export function MobileBoardView({
   const showAddCard = !focus || col > focus.col;
 
   // ── 戻る操作：後から開いたものから順に閉じる ──
+  // 列を移動していれば、1つ前の列に戻る（その先はボードの切り替えの履歴へ）
+  useBackHandler(backCol !== null ? 1 : 0, () => {
+    if (backCol === null) return;
+    setBackCol(null);
+    setActiveCol(backCol);
+    setAdding(false);
+    setMenuCardId(null);
+    setEditingId(null);
+    scrollRef.current?.scrollTo({ top: 0 });
+  });
   // 掘り下げモードは経路を 1 段ずつさかのぼり、起点まで戻ったらモードを終える
   useBackHandler(path.length, () => {
     if (path.length > 1) openFocus(path.slice(0, -1));
