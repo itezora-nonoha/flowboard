@@ -3,6 +3,8 @@ import styles from './MobileLinkCard.module.css';
 
 interface Props {
   card: Card;
+  /** カードに出す日付の文言（ボード固有の設定で決まる）。表示しない場合は null */
+  dateLabel: string | null;
   /** 起点のカードとつながっているか */
   linked: boolean;
   highlighted: boolean;
@@ -12,7 +14,7 @@ interface Props {
 }
 
 /** 掘り下げモード中のカード。タップで起点カードとの接続を付け外しする */
-export function MobileLinkCard({ card, linked, highlighted, onToggle, onDrill }: Props) {
+export function MobileLinkCard({ card, dateLabel, linked, highlighted, onToggle, onDrill }: Props) {
   return (
     <div
       className={[
@@ -27,9 +29,7 @@ export function MobileLinkCard({ card, linked, highlighted, onToggle, onDrill }:
       <button className={styles.toggle} aria-pressed={linked} onClick={onToggle}>
         <span className={styles.body}>
           <span className={styles.title}>{card.title}</span>
-          <span className={styles.date}>
-            {card.done && card.completedAt ? `完了: ${card.completedAt}` : `作成: ${card.createdAt}`}
-          </span>
+          {dateLabel && <span className={styles.date}>{dateLabel}</span>}
         </span>
         <span className={styles.state}>{linked ? '✓ 接続中' : '＋ つなぐ'}</span>
       </button>

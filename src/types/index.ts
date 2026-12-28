@@ -22,6 +22,10 @@ export interface Edge {
 export interface BoardSettings {
   /** カードの並びを上下反転し、新しく追加したカード（order が大きいカード）を上に表示する */
   newestFirst: boolean;
+  /** カードに作成日を表示する */
+  showCreatedAt: boolean;
+  /** 完了したカードに完了日を表示する */
+  showCompletedAt: boolean;
 }
 
 export interface Board {

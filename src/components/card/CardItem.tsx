@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Card } from '../../types';
-import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { MenuIcon } from '../ui/Icons';
 import { ProgressPie } from '../ui/ProgressPie';
 import styles from './CardItem.module.css';
 
 interface Props {
   card: Card;
+  /** カードに出す日付の文言（ボード固有の設定で決まる）。表示しない場合は null */
+  dateLabel: string | null;
   hasOutEdges: boolean;
   /** 右側の接続先の完了数（接続先がなければ null） */
   linkProgress: { done: number; total: number } | null;
@@ -28,12 +30,11 @@ type MenuPos = { right: number } & ({ top: number } | { bottom: number });
 const MENU_HEIGHT_ESTIMATE = 60;
 
 export function CardItem({
-  card, hasOutEdges, linkProgress, dragging, leaving,
+  card, dateLabel, hasOutEdges, linkProgress, dragging, leaving,
   onToggleDone, onDelete, onPortPointerDown,
   onDragStart, onDragOver, onDrop, onDragEnd,
 }: Props) {
   const { settings } = useDisplaySettings();
-  const dateLabel = cardDateLabel(card, settings);
   // 手動で完了にできない未完了のカードは、点線の枠と接続先の完了割合の扇形で示す（設定で以前の見た目に戻せる）
   const locked = settings.showLinkProgress && linkProgress !== null && !card.done;
 

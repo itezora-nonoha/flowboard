@@ -28,6 +28,8 @@ const BOARD_OPTIONS: { key: keyof BoardSettings; label: string; note?: string }[
     label: '新しいカードを上に表示する',
     note: '列内のカードの並びを上下反転し、「カードを追加」を列名のすぐ下に表示します',
   },
+  { key: 'showCreatedAt',   label: '作成日を表示' },
+  { key: 'showCompletedAt', label: '完了日を表示', note: 'オフのときは、完了したカードにも作成日を表示します' },
 ];
 
 const SECTIONS: { title: string; options: Option[] }[] = [
@@ -40,8 +42,6 @@ const SECTIONS: { title: string; options: Option[] }[] = [
   {
     title: 'カードの表示',
     options: [
-      { key: 'showCreatedAt',   label: '作成日を表示' },
-      { key: 'showCompletedAt', label: '完了日を表示', note: 'オフのときは、完了したカードにも作成日を表示します' },
       { key: 'showCheck',       label: '完了チェックを表示', note: 'オフにすると、カードを手動で完了にできなくなります' },
       {
         key: 'showLinkProgress',

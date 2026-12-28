@@ -5,7 +5,7 @@ import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { useLingeringDoneCards } from '../../hooks/useLingeringDoneCards';
 import { isAdjacentCol, orientEdge } from '../../utils/cardOps';
-import { boardSettingsOf } from '../../utils/boardSettings';
+import { boardSettingsOf, cardDateLabel } from '../../utils/boardSettings';
 import { AddCard } from '../card/AddCard';
 import { MobileCardItem } from '../card/MobileCardItem';
 import { MobileLinkCard } from '../card/MobileLinkCard';
@@ -67,7 +67,8 @@ export function MobileBoardView({
   // 「完了済みのカードを隠す」設定のときは、完了済みのカードを一覧に出さない
   const visibleAsc  = allColCards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
   // ボード固有の設定「新しいカードを上に表示する」：並びを上下反転し、「カードを追加」を一覧の先頭に出す
-  const { newestFirst } = boardSettingsOf(board);
+  const boardSettings = boardSettingsOf(board);
+  const { newestFirst } = boardSettings;
   const colCards    = newestFirst ? [...visibleAsc].reverse() : visibleAsc;
   const hiddenCount = allColCards.length - colCards.length;
 
@@ -335,6 +336,7 @@ export function MobileBoardView({
                 <MobileLinkCard
                   key={card.id}
                   card={card}
+                  dateLabel={cardDateLabel(card, boardSettings)}
                   linked={linked}
                   highlighted={jump?.id === card.id}
                   onToggle={() => toggleLink(card)}
@@ -351,6 +353,7 @@ export function MobileBoardView({
                 <MobileCardItem
                   key={card.id}
                   card={card}
+                  dateLabel={cardDateLabel(card, boardSettings)}
                   sources={sources}
                   targets={targets}
                   columns={board.columns}

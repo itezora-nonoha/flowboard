@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import type { Card } from '../../types';
-import { cardDateLabel, useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { MenuIcon } from '../ui/Icons';
 import { ProgressPie } from '../ui/ProgressPie';
 import styles from './MobileCardItem.module.css';
 
 interface Props {
   card: Card;
+  /** カードに出す日付の文言（ボード固有の設定で決まる）。表示しない場合は null */
+  dateLabel: string | null;
   /** 左側の接続元カード */
   sources: Card[];
   /** 右側の接続先カード */
@@ -71,12 +73,11 @@ function TitleEditor({ initial, onSave, onCancel }: {
 }
 
 export function MobileCardItem({
-  card, sources, targets, columns, expanded, menuOpen, editing, leaving, highlighted,
+  card, dateLabel, sources, targets, columns, expanded, menuOpen, editing, leaving, highlighted,
   onToggleExpand, onToggleMenu, onToggleDone, onJump, onMove, onDelete, onFocus,
   onStartEdit, onSaveTitle, onCancelEdit,
 }: Props) {
   const { settings } = useDisplaySettings();
-  const dateLabel = cardDateLabel(card, settings);
   // 手動で完了にできない未完了のカードは、点線の枠と接続先の完了割合の扇形で示す（設定で以前の見た目に戻せる）
   const locked = settings.showLinkProgress && targets.length > 0 && !card.done;
   const targetsDone = targets.filter(c => c.done).length;

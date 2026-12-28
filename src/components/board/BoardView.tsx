@@ -8,7 +8,7 @@ import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
 import { Toast } from '../ui/Toast';
 import { beforeIdForReversed, isAdjacentCol } from '../../utils/cardOps';
-import { boardSettingsOf } from '../../utils/boardSettings';
+import { boardSettingsOf, cardDateLabel } from '../../utils/boardSettings';
 import styles from './BoardView.module.css';
 
 interface DragLine {
@@ -48,7 +48,8 @@ export function BoardView({
   const lingering    = useLingeringDoneCards(board.cards, settings.hideDoneCards);
   const visibleCards = board.cards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
   // ボード固有の設定「新しいカードを上に表示する」：列内の並びを上下反転し、「カードを追加」を列名のすぐ下に出す
-  const { newestFirst } = boardSettingsOf(board);
+  const boardSettings = boardSettingsOf(board);
+  const { newestFirst } = boardSettings;
 
   /** 右側の接続先の完了数（隠しているカードも数える）。接続先がなければ null */
   const linkProgressOf = (cardId: string) => {
@@ -227,6 +228,7 @@ export function BoardView({
                   <CardItem
                     key={card.id}
                     card={card}
+                    dateLabel={cardDateLabel(card, boardSettings)}
                     hasOutEdges={board.edges.some(e => e.src === card.id)}
                     linkProgress={linkProgressOf(card.id)}
                     dragging={cardDragId === card.id}

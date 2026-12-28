@@ -1,12 +1,11 @@
 import { createContext, useContext } from 'react';
 import type { Card } from '../types';
 
-/** 表示・入力に関する設定（端末ごとに localStorage に保存する） */
+/**
+ * 表示・入力に関する設定（端末ごとに localStorage に保存する）。
+ * 作成日・完了日の表示はボード固有の設定（BoardSettings）にある。
+ */
 export interface DisplaySettings {
-  /** カードに作成日を表示する */
-  showCreatedAt: boolean;
-  /** 完了したカードに完了日を表示する */
-  showCompletedAt: boolean;
   /** カードに完了チェックを表示する */
   showCheck: boolean;
   /** 手動で完了にできないカード（右側に接続先がある）の完了チェックを点線にし、接続先の完了割合を扇形で表示する */
@@ -20,8 +19,6 @@ export interface DisplaySettings {
 }
 
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
-  showCreatedAt: true,
-  showCompletedAt: true,
   showCheck: true,
   showLinkProgress: true,
   hideDoneCards: false,
@@ -59,16 +56,6 @@ export const DisplaySettingsContext = createContext<DisplaySettingsValue>({
 
 export function useDisplaySettings() {
   return useContext(DisplaySettingsContext);
-}
-
-/**
- * カードに出す日付の文言。表示しない場合は null。
- * 完了済みで完了日が非表示のときは、作成日の設定に従って作成日を出す。
- */
-export function cardDateLabel(card: Card, settings: DisplaySettings): string | null {
-  if (card.done && card.completedAt && settings.showCompletedAt) return `完了: ${card.completedAt}`;
-  if (settings.showCreatedAt) return `作成: ${card.createdAt}`;
-  return null;
 }
 
 /** ボードにカードを表示するか（完了済みを隠す設定のときは、完了済みのカードを表示しない） */
