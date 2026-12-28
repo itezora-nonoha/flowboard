@@ -14,6 +14,8 @@ import { ProgressBar } from './components/board/ProgressBar';
 import { LoadingSpinner, EmptyBoardState } from './components/ui/EmptyState';
 import { SettingsDialog } from './components/settings/SettingsDialog';
 import { NewBoardDialog } from './components/board/NewBoardDialog';
+import { BackNavigationRoot } from './components/ui/BackNavigationRoot';
+import { useBackHandler } from './hooks/backNavigation';
 import { DisplaySettingsProvider } from './components/settings/DisplaySettingsProvider';
 import './App.css';
 
@@ -27,6 +29,7 @@ export default function App() {
   return (
     <DisplaySettingsProvider>
       {isFirebaseConfigured ? <FirebaseApp /> : <DemoApp />}
+      <BackNavigationRoot />
     </DisplaySettingsProvider>
   );
 }
@@ -81,6 +84,10 @@ function Workspace({ api, user, onSignOut, onResetDemo, onExitDemo }: WorkspaceP
   const [newBoardOpen, setNewBoardOpen] = useState(false);
 
   const handleAddBoard = () => setNewBoardOpen(true);
+
+  // 戻る操作でダイアログを閉じる
+  useBackHandler(settingsOpen ? 1 : 0, () => setSettingsOpen(false));
+  useBackHandler(newBoardOpen ? 1 : 0, () => setNewBoardOpen(false));
 
   return (
     <div className="app">

@@ -3,6 +3,7 @@ import type { Board, BoardSettings } from '../../types';
 import { boardSettingsOf } from '../../utils/boardSettings';
 import { useDisplaySettings, type DisplaySettings } from '../../hooks/useDisplaySettings';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { useBackHandler } from '../../hooks/backNavigation';
 import { CloseIcon } from '../ui/Icons';
 import styles from './SettingsDialog.module.css';
 
@@ -91,6 +92,9 @@ export function SettingsDialog({
   const validSelected = selected && pages.includes(selected) ? selected : null;
   // PC は常にどれかの区分を表示する（未選択なら先頭）
   const page = isMobile ? validSelected : (validSelected ?? pages[0]);
+
+  // スマホで区分の画面を開いているときは、戻る操作で区分の一覧に戻る
+  useBackHandler(isMobile && page ? 1 : 0, () => setSelected(null));
 
   // Esc で閉じる
   useEffect(() => {
