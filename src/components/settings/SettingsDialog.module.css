@@ -47,14 +47,107 @@
 }
 .close:hover { background: #ede9f8; color: #7c6fcd; }
 
-.section { margin-top: 8px; }
-.section + .section { margin-top: 16px; }
-.sectionTitle {
+.header { gap: 8px; }
+.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── PC：左に区分のメニュー、右にその区分の中身 ── */
+.dialogWide {
+  max-width: 680px;
+  /* 区分を切り替えてもダイアログの大きさが変わらないよう、高さを固定する */
+  height: min(560px, calc(100vh - 32px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 20px;
+}
+.nav {
+  flex-shrink: 0;
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid #e8e3f5;
+  overflow-y: auto;
+}
+.navItem {
+  text-align: left;
+  font: 14px 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #5c5a72;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.navItem:hover { background: #f5f3fc; color: #7c6fcd; }
+.navItemActive,
+.navItemActive:hover { background: #ede9f8; color: #7c6fcd; font-weight: 600; }
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.contentTitle {
+  margin: 4px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2d2b3d;
+}
+
+/* 「このボードの設定」の対象のボード名 */
+.pageSub {
   margin: 0 0 4px;
   font-size: 12px;
-  font-weight: 600;
-  color: #7c6fcd;
+  color: #9e9bba;
+  overflow-wrap: anywhere;
 }
+
+/* ── スマホ：区分の一覧 → 区分の画面 ── */
+.body { margin-top: 4px; }
+.back {
+  flex-shrink: 0;
+  font: 14px 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #7c6fcd;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.back:hover { background: #ede9f8; }
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li + li { border-top: 1px solid #e8e3f5; }
+.listItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font: 15px 'Inter', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: #2d2b3d;
+  background: transparent;
+  border: none;
+  padding: 14px 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.listItem:active { background: #f5f3fc; }
+.listLabel { min-width: 0; }
+.chevron { flex-shrink: 0; font-size: 20px; line-height: 1; color: #9e9bba; }
 
 .row {
   display: flex;
@@ -157,7 +250,10 @@
 
 /* キーボード操作時のフォーカスリング。ブラウザ標準（outline-style: auto）は中身のはみ出し
    （文字のアイコンの「…」など）まで囲んで形がゆがむため、ボタンの外形に沿う実線にする */
-.close:focus-visible {
+.close:focus-visible,
+.navItem:focus-visible,
+.back:focus-visible,
+.listItem:focus-visible {
   outline: 2px solid #7c6fcd;
   outline-offset: 1px;
 }
