@@ -4,6 +4,7 @@ import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { useLingeringDoneCards } from '../../hooks/useLingeringDoneCards';
+import { useBackHandler } from '../../hooks/backNavigation';
 import { isAdjacentCol, orientEdge } from '../../utils/cardOps';
 import { boardSettingsOf, cardDateLabel } from '../../utils/boardSettings';
 import { AddCard } from '../card/AddCard';
@@ -226,6 +227,17 @@ export function MobileBoardView({
   const targetCount = focus ? board.edges.filter(e => e.src === focus.id).length : 0;
   // モード中に入力欄を出すのは、起点カードより右の列（掘り下げる方向）だけ
   const showAddCard = !focus || col > focus.col;
+
+  // ── 戻る操作：後から開いたものから順に閉じる ──
+  // 掘り下げモードは経路を 1 段ずつさかのぼり、起点まで戻ったらモードを終える
+  useBackHandler(path.length, () => {
+    if (path.length > 1) openFocus(path.slice(0, -1));
+    else closeFocus();
+  });
+  // 掘り下げモードの入力欄はモードの一部なので、モード中は戻る操作で閉じない（経路をさかのぼる）
+  useBackHandler(adding && !focus ? 1 : 0, () => setAdding(false));
+  useBackHandler(menuCardId !== null ? 1 : 0, () => setMenuCardId(null));
+  useBackHandler(editingId !== null ? 1 : 0, () => setEditingId(null));
 
   /** フローティングボタン：入力欄を開き、入力欄が見える位置までスクロールする */
   const openAddFromFab = () => {

@@ -3,6 +3,7 @@ import type { BoardLocal } from '../../types';
 import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { useLingeringDoneCards } from '../../hooks/useLingeringDoneCards';
+import { useBackHandler } from '../../hooks/backNavigation';
 import { AddCard } from '../card/AddCard';
 import { CardItem } from '../card/CardItem';
 import { EdgeLayer } from '../edge/EdgeLayer';
@@ -40,6 +41,8 @@ export function BoardView({
   const [cardDragId, setCardDragId] = useState<string | null>(null);
   const [addingCol, setAddingCol]   = useState<number | null>(null);
   const [, forceUpdate]             = useState(0);
+  // 戻る操作でカード追加の入力欄を閉じる
+  useBackHandler(addingCol !== null ? 1 : 0, () => setAddingCol(null));
   const { toast, showToast, hideToast } = useToast();
   const { settings }                = useDisplaySettings();
 

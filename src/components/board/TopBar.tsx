@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useBackHandler } from '../../hooks/backNavigation';
 import type { User } from 'firebase/auth';
 import type { Board } from '../../types';
 import { useIsMobile } from '../../hooks/useMediaQuery';
@@ -31,6 +32,8 @@ export function TopBar({
   const menuOpen = openedIn === layout;
   const setMenuOpen = (open: boolean) => setOpenedIn(open ? layout : null);
   const menuRef = useRef<HTMLDivElement>(null);
+  // 戻る操作でメニューを閉じる
+  useBackHandler(menuOpen ? 1 : 0, () => setOpenedIn(null));
 
   // メニュー外をクリック・タップしたら閉じる
   useEffect(() => {

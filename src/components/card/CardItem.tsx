@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Card } from '../../types';
 import { useDisplaySettings } from '../../hooks/useDisplaySettings';
+import { useBackHandler } from '../../hooks/backNavigation';
 import { MenuIcon } from '../ui/Icons';
 import { ProgressPie } from '../ui/ProgressPie';
 import styles from './CardItem.module.css';
@@ -43,6 +44,8 @@ export function CardItem({
   const [menuPos, setMenuPos] = useState<MenuPos | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const menuRef    = useRef<HTMLDivElement>(null);
+  // 戻る操作でメニューを閉じる
+  useBackHandler(menuPos ? 1 : 0, () => setMenuPos(null));
 
   useEffect(() => {
     if (!menuPos) return;
