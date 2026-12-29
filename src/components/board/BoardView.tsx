@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardLocal } from '../../types';
 import { useToast } from '../../hooks/useToast';
 import { isCardVisible, useDisplaySettings } from '../../hooks/useDisplaySettings';
@@ -15,6 +15,12 @@ import styles from './BoardView.module.css';
 interface DragLine {
   sx: number; sy: number;
   ex: number; ey: number;
+}
+
+/** カードを掴んでいる間の挿入位置。beforeId は見た目でその手前（上）に入るカード（列の一番下なら null） */
+interface DropAt {
+  col: number;
+  beforeId: string | null;
 }
 
 interface Props {
@@ -39,6 +45,7 @@ export function BoardView({
 
   const [dragLine, setDragLine]     = useState<DragLine | null>(null);
   const [cardDragId, setCardDragId] = useState<string | null>(null);
+  const [dropAt, setDropAt]         = useState<DropAt | null>(null);
   const [addingCol, setAddingCol]   = useState<number | null>(null);
   const [, forceUpdate]             = useState(0);
   // 戻る操作でカード追加の入力欄を閉じる
@@ -153,16 +160,49 @@ export function BoardView({
     setCardDragId(cardId);
   };
 
-  /** @param targetId ドロップ先のカード（列の空いている所なら null） */
-  const handleCardDrop = (e: React.DragEvent, toCol: number, targetId: string | null) => {
-    e.preventDefault();
-    e.stopPropagation();  // カード上のドロップが列側のハンドラにも伝わって二重に動くのを防ぐ
+  /**
+   * マウスの高さから挿入位置を求める。各カードの上下の真ん中より上なら、そのカードの手前に入る。
+   * 列の中なら、カードの間・列名のあたり・下の空いた所のどこでも同じ規則で決まる。
+   * @returns 見た目でその手前に入るカード（一番下なら null）。位置が変わらないときは undefined
+   */
+  const dropPositionOf = (e: React.DragEvent<HTMLElement>, colCards: { id: string }[]): string | null | undefined => {
     const id = cardDragId;
-    setCardDragId(null);
-    if (!id || targetId === id) return;
-    // 通常はドロップ先のカードの手前（列の空いている所なら末尾）。新しい順の表示では見た目どおりの位置に変換する
-    onMoveCard(id, toCol, newestFirst ? beforeIdForReversed(board.cards, id, toCol, targetId) : targetId);
+    if (!id) return undefined;
+    let beforeId: string | null = null;
+    // ガイド丸（data-side 付き）を除いた、カード本体を表示順に見る
+    for (const el of e.currentTarget.querySelectorAll<HTMLElement>('[data-card-id]:not([data-side])')) {
+      const cid = el.dataset.cardId;
+      if (!cid || cid === id) continue;  // 掴んでいるカード自身は飛ばす
+      const r = el.getBoundingClientRect();
+      if (e.clientY < r.top + r.height / 2) { beforeId = cid; break; }
+    }
+    // 同じ列で、掴んでいるカードのすぐ下のカードの手前（＝元の位置）なら動かない
+    const k = colCards.findIndex(c => c.id === id);
+    if (k !== -1 && beforeId === (colCards[k + 1]?.id ?? null)) return undefined;
+    return beforeId;
   };
+
+  const handleCardDragOver = (e: React.DragEvent<HTMLElement>, col: number, colCards: { id: string }[]) => {
+    if (!cardDragId) return;  // カード以外（ファイルなど）のドラッグは受け付けない
+    e.preventDefault();
+    const beforeId = dropPositionOf(e, colCards);
+    const next = beforeId === undefined ? null : { col, beforeId };
+    // dragover は細かく続けて届くので、位置が変わったときだけ描き直す
+    setDropAt(prev => (prev?.col === next?.col && prev?.beforeId === next?.beforeId ? prev : next));
+  };
+
+  const handleCardDrop = (e: React.DragEvent<HTMLElement>, toCol: number, colCards: { id: string }[]) => {
+    e.preventDefault();
+    const id = cardDragId;
+    const beforeId = dropPositionOf(e, colCards);
+    setCardDragId(null);
+    setDropAt(null);
+    if (!id || beforeId === undefined) return;
+    // 新しい順の表示では、見た目の位置をデータ上の位置に変換する
+    onMoveCard(id, toCol, newestFirst ? beforeIdForReversed(board.cards, id, toCol, beforeId) : beforeId);
+  };
+
+  const dropLine = <div className={styles.dropLine} aria-hidden="true" />;
 
   return (
     <div
@@ -198,8 +238,14 @@ export function BoardView({
             <div
               key={colIdx}
               className={styles.column}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => handleCardDrop(e, colIdx, null)}
+              onDragOver={(e) => handleCardDragOver(e, colIdx, colCards)}
+              onDragLeave={(e) => {
+                // 列の外に出たときだけ消す（列の中の要素どうしの移動でも dragleave は届く）
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setDropAt(prev => (prev?.col === colIdx ? null : prev));
+                }
+              }}
+              onDrop={(e) => handleCardDrop(e, colIdx, colCards)}
             >
               <div className={styles.colHeader}>
                 <input
@@ -228,8 +274,9 @@ export function BoardView({
 
               <div className={styles.cards}>
                 {colCards.map(card => (
+                  <Fragment key={card.id}>
+                  {dropAt?.col === colIdx && dropAt.beforeId === card.id && dropLine}
                   <CardItem
-                    key={card.id}
                     card={card}
                     dateLabel={cardDateLabel(card, boardSettings)}
                     hasOutEdges={board.edges.some(e => e.src === card.id)}
@@ -256,11 +303,11 @@ export function BoardView({
                     }}
                     onPortPointerDown={(e) => handlePortPointerDown(card.id, e)}
                     onDragStart={(e) => handleCardDragStart(e, card.id)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => handleCardDrop(e, colIdx, card.id)}
-                    onDragEnd={() => setCardDragId(null)}
+                    onDragEnd={() => { setCardDragId(null); setDropAt(null); }}
                   />
+                  </Fragment>
                 ))}
+                {dropAt?.col === colIdx && dropAt.beforeId === null && dropLine}
               </div>
 
               {!newestFirst && addCard}

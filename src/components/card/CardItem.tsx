@@ -21,8 +21,6 @@ interface Props {
   onDelete: () => void;
   onPortPointerDown: (e: React.PointerEvent) => void;
   onDragStart: (e: React.DragEvent) => void;
-  onDragOver: (e: React.DragEvent) => void;
-  onDrop: (e: React.DragEvent) => void;
   onDragEnd: () => void;
 }
 
@@ -33,7 +31,7 @@ const MENU_HEIGHT_ESTIMATE = 60;
 export function CardItem({
   card, dateLabel, hasOutEdges, linkProgress, dragging, leaving,
   onToggleDone, onDelete, onPortPointerDown,
-  onDragStart, onDragOver, onDrop, onDragEnd,
+  onDragStart, onDragEnd,
 }: Props) {
   const { settings } = useDisplaySettings();
   // 手動で完了にできない未完了のカードは、点線の枠と接続先の完了割合の扇形で示す（設定で以前の見た目に戻せる）
@@ -90,8 +88,6 @@ export function CardItem({
         e.dataTransfer.effectAllowed = 'move';
         onDragStart(e);
       }}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
       onDragEnd={onDragEnd}
     >
       {/* 右上：完了チェック・メニュー（スマホのカードと同じ並び） */}

@@ -30,7 +30,6 @@
   0%, 60% { opacity: .6; }
   100%    { opacity: 0; }
 }
-.card.dragOver { box-shadow: 0 0 0 2px #7c6fcd; }
 
 .title {
   font-size: 13px;

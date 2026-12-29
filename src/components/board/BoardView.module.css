@@ -69,5 +69,33 @@
      空の列へのドロップは列全体（.column）で受け付け、列は横に並ぶ一番長い列の高さまで伸びる */
 }
 
+/* カードを掴んでいる間の挿入位置の線。高さ 0 で、前後のすき間（7px）の真ん中に引く。
+   マイナスの余白で gap を打ち消すので、線が出てもカードの位置は動かない（接続線もずれない） */
+.dropLine {
+  position: relative;
+  height: 0;
+  margin: -3.5px 0;
+  pointer-events: none;
+}
+.dropLine::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: -1.5px;
+  height: 3px;
+  border-radius: 2px;
+  background: #7c6fcd;
+}
+.dropLine::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -4.5px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #7c6fcd;
+}
+
 /* 新しい順の表示で、列名のすぐ下に置く「カードを追加」 */
 .addTop { margin: -8px 0 8px; }
