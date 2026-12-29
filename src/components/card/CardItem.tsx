@@ -20,6 +20,8 @@ interface Props {
   onToggleDone: () => void;
   onDelete: () => void;
   onPortPointerDown: (e: React.PointerEvent) => void;
+  /** カーソルが乗った・離れた（接続線の色付けに使う） */
+  onHoverChange: (hovering: boolean) => void;
   onDragStart: (e: React.DragEvent) => void;
   onDragEnd: () => void;
 }
@@ -30,7 +32,7 @@ const MENU_HEIGHT_ESTIMATE = 60;
 
 export function CardItem({
   card, dateLabel, hasOutEdges, linkProgress, dragging, leaving,
-  onToggleDone, onDelete, onPortPointerDown,
+  onToggleDone, onDelete, onPortPointerDown, onHoverChange,
   onDragStart, onDragEnd,
 }: Props) {
   const { settings } = useDisplaySettings();
@@ -89,6 +91,8 @@ export function CardItem({
         onDragStart(e);
       }}
       onDragEnd={onDragEnd}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
     >
       {/* 右上：完了チェック・メニュー（スマホのカードと同じ並び） */}
       <div className={styles.actions}>

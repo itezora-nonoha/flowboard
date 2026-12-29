@@ -10,6 +10,8 @@ interface Props {
   cards: Card[];
   edges: Edge[];
   dragLine: DragLine | null;
+  /** カーソルを当てているカード。このカードにつながる線を色付けする（なければ null） */
+  highlightCardId: string | null;
   boardWrapRef: React.RefObject<HTMLDivElement | null>;
   boardRef: React.RefObject<HTMLDivElement | null>;
   onDeleteEdge: (edgeId: string) => void;
@@ -19,6 +21,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const COLOR_ACTIVE = '#7c6fcd';
 const COLOR_DONE   = '#34b36a';
 const COLOR_DELETE = '#e05252';
+const COLOR_HIGHLIGHT = '#f08c2e';
 
 function cubicPath(x1: number, y1: number, x2: number, y2: number) {
   const cx = Math.max(40, Math.abs(x2 - x1) * 0.55);
@@ -52,7 +55,7 @@ function moveTip(e: MouseEvent, tip: HTMLElement) {
  *  - edgesSvg   : 確定した線。カードの「背面」に置く（ガイド丸が線に隠れて掴めなくなるのを防ぐ）
  *  - previewSvg : ドラッグ中の点線。操作しやすいよう「前面」に置く（クリックは透過）
  */
-export function EdgeLayer({ cards, edges, dragLine, boardWrapRef, boardRef, onDeleteEdge }: Props) {
+export function EdgeLayer({ cards, edges, dragLine, highlightCardId, boardWrapRef, boardRef, onDeleteEdge }: Props) {
   const edgesSvgRef   = useRef<SVGSVGElement>(null);
   const previewSvgRef = useRef<SVGSVGElement>(null);
   const tipRef        = useRef<HTMLDivElement>(null);
@@ -73,7 +76,12 @@ export function EdgeLayer({ cards, edges, dragLine, boardWrapRef, boardRef, onDe
     edgesSvg.replaceChildren();
     previewSvg.replaceChildren();
 
-    edges.forEach(edge => {
+    // カーソルを当てたカードにつながる線は、ほかの線に隠れないよう後から（前面に）描く
+    const isHighlighted = (edge: Edge) =>
+      highlightCardId !== null && (edge.src === highlightCardId || edge.tgt === highlightCardId);
+    const ordered = [...edges.filter(e => !isHighlighted(e)), ...edges.filter(isHighlighted)];
+
+    ordered.forEach(edge => {
       const srcCard = cards.find(c => c.id === edge.src);
       const tgtCard = cards.find(c => c.id === edge.tgt);
       if (!srcCard || !tgtCard) return;
@@ -84,15 +92,17 @@ export function EdgeLayer({ cards, edges, dragLine, boardWrapRef, boardRef, onDe
 
       const d      = cubicPath(p1.x, p1.y, p2.x, p2.y);
       const isDone = srcCard.done && tgtCard.done;
-      const baseColor   = isDone ? COLOR_DONE : COLOR_ACTIVE;
-      const baseOpacity = isDone ? '0.45' : '0.6';
+      const highlighted = isHighlighted(edge);
+      const baseColor   = highlighted ? COLOR_HIGHLIGHT : isDone ? COLOR_DONE : COLOR_ACTIVE;
+      const baseOpacity = highlighted ? '1' : isDone ? '0.45' : '0.6';
+      const baseWidth   = highlighted ? '3' : '2';
 
       // 見た目の線
       const vis = document.createElementNS(SVG_NS, 'path');
       vis.setAttribute('d', d);
       vis.setAttribute('fill', 'none');
       vis.setAttribute('stroke', baseColor);
-      vis.setAttribute('stroke-width', '2');
+      vis.setAttribute('stroke-width', baseWidth);
       vis.setAttribute('stroke-linecap', 'round');
       vis.setAttribute('opacity', baseOpacity);
       vis.style.pointerEvents = 'none';

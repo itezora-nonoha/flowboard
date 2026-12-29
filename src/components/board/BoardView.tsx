@@ -46,6 +46,7 @@ export function BoardView({
   const [dragLine, setDragLine]     = useState<DragLine | null>(null);
   const [cardDragId, setCardDragId] = useState<string | null>(null);
   const [dropAt, setDropAt]         = useState<DropAt | null>(null);
+  const [hoverCardId, setHoverCardId] = useState<string | null>(null);  // カーソルを当てているカード（接続線の色付け用）
   const [addingCol, setAddingCol]   = useState<number | null>(null);
   const [, forceUpdate]             = useState(0);
   // 戻る操作でカード追加の入力欄を閉じる
@@ -158,6 +159,7 @@ export function BoardView({
   const handleCardDragStart = (e: React.DragEvent, cardId: string) => {
     if (linkSrcRef.current) { e.preventDefault(); return; }  // 線ドラッグ中はカードを動かさない
     setCardDragId(cardId);
+    setHoverCardId(null);  // ドラッグ中はマウスの出入りが届かないので、色付けをやめておく
   };
 
   /**
@@ -214,6 +216,8 @@ export function BoardView({
         cards={visibleCards}
         edges={board.edges}
         dragLine={dragLine}
+        // 線を引いている間・カードを掴んでいる間は色付けしない
+        highlightCardId={isLinking || cardDragId ? null : hoverCardId}
         boardWrapRef={boardWrapRef}
         boardRef={boardRef}
         onDeleteEdge={onDeleteEdge}
@@ -302,6 +306,8 @@ export function BoardView({
                       }
                     }}
                     onPortPointerDown={(e) => handlePortPointerDown(card.id, e)}
+                    onHoverChange={(hovering) =>
+                      setHoverCardId(prev => (hovering ? card.id : prev === card.id ? null : prev))}
                     onDragStart={(e) => handleCardDragStart(e, card.id)}
                     onDragEnd={() => { setCardDragId(null); setDropAt(null); }}
                   />
