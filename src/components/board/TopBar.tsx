@@ -3,6 +3,7 @@ import { useBackHandler } from '../../hooks/backNavigation';
 import type { User } from 'firebase/auth';
 import type { Board } from '../../types';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { useDisplaySettings } from '../../hooks/useDisplaySettings';
 import { MenuIcon } from '../ui/Icons';
 import styles from './TopBar.module.css';
 
@@ -26,6 +27,7 @@ export function TopBar({
   onSelectBoard, onAddBoard, onSignOut, onResetDemo, onExitDemo, onOpenSettings,
 }: Props) {
   const isMobile = useIsMobile();
+  const { settings, updateSetting } = useDisplaySettings();
   // どちらのレイアウトで開いたメニューかを覚えておき、PC ⇄ スマホが切り替わったら閉じた扱いにする
   const [openedIn, setOpenedIn] = useState<'mobile' | 'pc' | null>(null);
   const layout   = isMobile ? 'mobile' : 'pc';
@@ -159,6 +161,20 @@ export function TopBar({
 
       <div className={styles.right}>
         {saving && <span className={styles.saving}>保存中…</span>}
+
+        {/* 設定画面の「完了済みのカードを隠す」をワンタッチで切り替える（オンで表示＝隠す設定のオフ） */}
+        {boards.length > 0 && (
+          <label className={styles.doneToggle} title="完了済みのカードと、それにつながる線の表示を切り替えます">
+            完了カードを表示
+            <input
+              type="checkbox"
+              role="switch"
+              className={styles.switch}
+              checked={!settings.hideDoneCards}
+              onChange={(e) => updateSetting('hideDoneCards', !e.target.checked)}
+            />
+          </label>
+        )}
 
         {!user && (
           <>
