@@ -146,17 +146,16 @@
 /* タッチ操作でもドラッグで線を引けるようにする */
 .port { touch-action: none; }
 
-/* ホバーできない端末（タブレット等）ではガイド丸を常時表示 */
+/* ホバーできない端末（タブレット等）では、ガイド丸を常に置いておくが見えなくする（視界の情報を減らすため）。
+   見えないだけで触れるので、カードの左右の辺の真ん中あたりからドラッグすれば線を引ける。
+   タップしたカード（active）では見せる。線を引いている間は下の linkShow の指定で見せる */
 @media (hover: none) {
   .port {
     transform: translateY(-50%) scale(1);
+    opacity: 0;
     transition: transform .15s, opacity .15s;
   }
-  /* 視界の情報を減らすため、線がつながっている側の丸は見えなくする。
-     見えないだけで触れる（その辺りからドラッグすれば線を引ける）。
-     タップしたカードでは見せる */
-  .port.quiet { opacity: 0; }
-  .card.active .port.quiet { opacity: 1; }
+  .card.active .port { opacity: 1; }
 }
 
 /* 線のドラッグ中は、引き始めた丸と、つなげる相手の向かい側の丸（linkShow）だけを見せる。

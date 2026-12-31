@@ -66,9 +66,6 @@ export function BoardView({
   // ただし完了になったばかりのカードは、少しの間だけ表示してから消す
   const lingering    = useLingeringDoneCards(board.cards, settings.hideDoneCards);
   const visibleCards = board.cards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
-  // 画面に描かれている線（両端のカードが表示されているもの）
-  const visibleIds   = new Set(visibleCards.map(c => c.id));
-  const visibleEdges = board.edges.filter(e => visibleIds.has(e.src) && visibleIds.has(e.tgt));
   // ボード固有の設定「新しいカードを上に表示する」：列内の並びを上下反転し、「カードを追加」を列名のすぐ下に出す
   const boardSettings = boardSettingsOf(board);
   const { newestFirst } = boardSettings;
@@ -332,8 +329,6 @@ export function BoardView({
                     }}
                     hasLeftCol={colIdx > 0}
                     hasRightCol={colIdx < board.columns.length - 1}
-                    linkedLeft={visibleEdges.some(e => e.tgt === card.id)}
-                    linkedRight={visibleEdges.some(e => e.src === card.id)}
                     active={hoverCardId === card.id}
                     linkShow={linkShowOf(card.id, colIdx)}
                     onPortPointerDown={(e) => handlePortPointerDown(card.id, colIdx, e)}
