@@ -19,6 +19,9 @@ interface Props {
   leaving: boolean;
   onToggleDone: () => void;
   onDelete: () => void;
+  /** 左・右に隣の列があるか。ない側（1列目の左・最後の列の右）には、つなぐ相手がいないのでガイド丸を出さない */
+  hasLeftCol: boolean;
+  hasRightCol: boolean;
   onPortPointerDown: (e: React.PointerEvent) => void;
   /** カーソルが乗った・離れた（接続線の色付けに使う） */
   onHoverChange: (hovering: boolean) => void;
@@ -32,6 +35,7 @@ const MENU_HEIGHT_ESTIMATE = 60;
 
 export function CardItem({
   card, dateLabel, hasOutEdges, linkProgress, dragging, leaving,
+  hasLeftCol, hasRightCol,
   onToggleDone, onDelete, onPortPointerDown, onHoverChange,
   onDragStart, onDragEnd,
 }: Props) {
@@ -155,19 +159,23 @@ export function CardItem({
         document.body,
       )}
 
-      {/* 接続ガイド丸（左・右） */}
-      <div
-        className={`${styles.port} ${styles.portLeft}`}
-        data-card-id={card.id}
-        data-side="left"
-        onPointerDown={onPortPointerDown}
-      />
-      <div
-        className={`${styles.port} ${styles.portRight}`}
-        data-card-id={card.id}
-        data-side="right"
-        onPointerDown={onPortPointerDown}
-      />
+      {/* 接続ガイド丸（左・右）。隣の列がない側には出さない（その側に線がつくことはない） */}
+      {hasLeftCol && (
+        <div
+          className={`${styles.port} ${styles.portLeft}`}
+          data-card-id={card.id}
+          data-side="left"
+          onPointerDown={onPortPointerDown}
+        />
+      )}
+      {hasRightCol && (
+        <div
+          className={`${styles.port} ${styles.portRight}`}
+          data-card-id={card.id}
+          data-side="right"
+          onPointerDown={onPortPointerDown}
+        />
+      )}
     </div>
   );
 }

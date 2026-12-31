@@ -305,6 +305,8 @@ export function BoardView({
                         onDeleteCard(card.id);
                       }
                     }}
+                    hasLeftCol={colIdx > 0}
+                    hasRightCol={colIdx < board.columns.length - 1}
                     onPortPointerDown={(e) => handlePortPointerDown(card.id, e)}
                     onHoverChange={(hovering) =>
                       setHoverCardId(prev => (hovering ? card.id : prev === card.id ? null : prev))}
