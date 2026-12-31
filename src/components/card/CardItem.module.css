@@ -142,16 +142,28 @@
 .portRight { right: -6px; }
 .card:hover .port { transform: translateY(-50%) scale(1); }
 
-/* 線のドラッグ中は、すべてのカードのガイド丸を表示する（BoardView が data-linking を付ける） */
-:global([data-linking="true"]) .port { transform: translateY(-50%) scale(1); }
 
 /* タッチ操作でもドラッグで線を引けるようにする */
 .port { touch-action: none; }
 
 /* ホバーできない端末（タブレット等）ではガイド丸を常時表示 */
 @media (hover: none) {
-  .port { transform: translateY(-50%) scale(1); }
+  .port {
+    transform: translateY(-50%) scale(1);
+    transition: transform .15s, opacity .15s;
+  }
+  /* 視界の情報を減らすため、線がつながっている側の丸は見えなくする。
+     見えないだけで触れる（その辺りからドラッグすれば線を引ける）。
+     タップしたカードでは見せる */
+  .port.quiet { opacity: 0; }
+  .card.active .port.quiet { opacity: 1; }
 }
+
+/* 線のドラッグ中は、引き始めた丸と、つなげる相手の向かい側の丸（linkShow）だけを見せる。
+   ほかの丸はホバー中・常時表示の端末でも隠す（BoardView が data-linking を付ける）。
+   上のホバー・常時表示の指定より後に置いて優先させる */
+:global([data-linking="true"]) .port { transform: translateY(-50%) scale(0); }
+:global([data-linking="true"]) .port.linkShow { transform: translateY(-50%) scale(1); opacity: 1; }
 
 /* キーボード操作時のフォーカスリング。ブラウザ標準（outline-style: auto）は中身のはみ出し
    （文字のアイコンの「…」など）まで囲んで形がゆがむため、ボタンの外形に沿う実線にする */

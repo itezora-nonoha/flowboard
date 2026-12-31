@@ -22,7 +22,14 @@ interface Props {
   /** 左・右に隣の列があるか。ない側（1列目の左・最後の列の右）には、つなぐ相手がいないのでガイド丸を出さない */
   hasLeftCol: boolean;
   hasRightCol: boolean;
-  onPortPointerDown: (e: React.PointerEvent) => void;
+  /** 左・右に表示中の線がつながっているか（ガイド丸を常に出す端末では、その側の丸を見えなくする） */
+  linkedLeft: boolean;
+  linkedRight: boolean;
+  /** カーソルを当てている（タッチ端末ではタップした）カード。見えなくしたガイド丸も見せる */
+  active: boolean;
+  /** 線を引いている間に見せるガイド丸の辺（引き始めた丸と、つなげる相手の向かい側の丸）。ほかの丸は隠す */
+  linkShow: 'left' | 'right' | null;
+  onPortPointerDown: (e: React.PointerEvent<HTMLElement>) => void;
   /** カーソルが乗った・離れた（接続線の色付けに使う） */
   onHoverChange: (hovering: boolean) => void;
   onDragStart: (e: React.DragEvent) => void;
@@ -35,7 +42,7 @@ const MENU_HEIGHT_ESTIMATE = 60;
 
 export function CardItem({
   card, dateLabel, hasOutEdges, linkProgress, dragging, leaving,
-  hasLeftCol, hasRightCol,
+  hasLeftCol, hasRightCol, linkedLeft, linkedRight, active, linkShow,
   onToggleDone, onDelete, onPortPointerDown, onHoverChange,
   onDragStart, onDragEnd,
 }: Props) {
@@ -85,7 +92,7 @@ export function CardItem({
 
   return (
     <div
-      className={`${styles.card} ${card.done ? styles.done : ''} ${dragging ? styles.dragging : ''} ${leaving ? styles.leaving : ''}`}
+      className={`${styles.card} ${card.done ? styles.done : ''} ${dragging ? styles.dragging : ''} ${leaving ? styles.leaving : ''} ${active ? styles.active : ''}`}
       data-card-id={card.id}
       draggable
       onDragStart={(e) => {
@@ -162,7 +169,7 @@ export function CardItem({
       {/* 接続ガイド丸（左・右）。隣の列がない側には出さない（その側に線がつくことはない） */}
       {hasLeftCol && (
         <div
-          className={`${styles.port} ${styles.portLeft}`}
+          className={`${styles.port} ${styles.portLeft} ${linkedLeft ? styles.quiet : ''} ${linkShow === 'left' ? styles.linkShow : ''}`}
           data-card-id={card.id}
           data-side="left"
           onPointerDown={onPortPointerDown}
@@ -170,7 +177,7 @@ export function CardItem({
       )}
       {hasRightCol && (
         <div
-          className={`${styles.port} ${styles.portRight}`}
+          className={`${styles.port} ${styles.portRight} ${linkedRight ? styles.quiet : ''} ${linkShow === 'right' ? styles.linkShow : ''}`}
           data-card-id={card.id}
           data-side="right"
           onPointerDown={onPortPointerDown}

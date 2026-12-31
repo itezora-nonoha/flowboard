@@ -18,6 +18,13 @@ interface DragLine {
 }
 
 /** カードを掴んでいる間の挿入位置。beforeId は見た目でその手前（上）に入るカード（列の一番下なら null） */
+/** 線を引き始めたガイド丸（どのカードの、どちらの辺か） */
+interface LinkFrom {
+  cardId: string;
+  col: number;
+  side: 'left' | 'right';
+}
+
 interface DropAt {
   col: number;
   beforeId: string | null;
@@ -44,6 +51,7 @@ export function BoardView({
   const linkSrcRef   = useRef<string | null>(null);   // 線ドラッグの始点カードID
 
   const [dragLine, setDragLine]     = useState<DragLine | null>(null);
+  const [linkFrom, setLinkFrom]     = useState<LinkFrom | null>(null);
   const [cardDragId, setCardDragId] = useState<string | null>(null);
   const [dropAt, setDropAt]         = useState<DropAt | null>(null);
   const [hoverCardId, setHoverCardId] = useState<string | null>(null);  // カーソルを当てているカード（接続線の色付け用）
@@ -58,6 +66,9 @@ export function BoardView({
   // ただし完了になったばかりのカードは、少しの間だけ表示してから消す
   const lingering    = useLingeringDoneCards(board.cards, settings.hideDoneCards);
   const visibleCards = board.cards.filter(c => isCardVisible(c, settings) || lingering.has(c.id));
+  // 画面に描かれている線（両端のカードが表示されているもの）
+  const visibleIds   = new Set(visibleCards.map(c => c.id));
+  const visibleEdges = board.edges.filter(e => visibleIds.has(e.src) && visibleIds.has(e.tgt));
   // ボード固有の設定「新しいカードを上に表示する」：列内の並びを上下反転し、「カードを追加」を列名のすぐ下に出す
   const boardSettings = boardSettingsOf(board);
   const { newestFirst } = boardSettings;
@@ -89,7 +100,7 @@ export function BoardView({
   }, []);
 
   // ── 線のドラッグ開始（ガイド丸からポインタ操作で開始。マウスでもタッチでも動く） ──
-  const handlePortPointerDown = useCallback((cardId: string, e: React.PointerEvent) => {
+  const handlePortPointerDown = useCallback((cardId: string, col: number, e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
@@ -102,6 +113,7 @@ export function BoardView({
     const sy = r.top  + r.height / 2 - wr.top  + wrap.scrollTop;
 
     linkSrcRef.current = cardId;
+    setLinkFrom({ cardId, col, side: e.currentTarget.dataset.side === 'left' ? 'left' : 'right' });
     setDragLine({ sx, sy, ex: sx, ey: sy });
   }, []);
 
@@ -126,6 +138,7 @@ export function BoardView({
 
       const target = document.elementFromPoint(e.clientX, e.clientY);
       setDragLine(null);
+      setLinkFrom(null);
 
       // ガイド丸だけでなく、カード上ならどこにドロップしても接続できる
       const tgtId = target?.closest<HTMLElement>('[data-card-id]')?.dataset.cardId;
@@ -143,7 +156,7 @@ export function BoardView({
       showToast(ok ? '接続しました' : 'すでに接続されています');
     };
 
-    const onCancel = () => { linkSrcRef.current = null; setDragLine(null); };
+    const onCancel = () => { linkSrcRef.current = null; setDragLine(null); setLinkFrom(null); };
 
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
@@ -202,6 +215,18 @@ export function BoardView({
     if (!id || beforeId === undefined) return;
     // 新しい順の表示では、見た目の位置をデータ上の位置に変換する
     onMoveCard(id, toCol, newestFirst ? beforeIdForReversed(board.cards, id, toCol, beforeId) : beforeId);
+  };
+
+  /**
+   * 線を引いている間に見せるガイド丸の辺。引き始めた丸と、その向かい側（隣の列のカードの、こちらを向いた辺）だけ。
+   * つなげない所の丸は出さず、どこへ落とせばよいかを分かりやすくする
+   */
+  const linkShowOf = (cardId: string, col: number): 'left' | 'right' | null => {
+    if (!linkFrom) return null;
+    if (cardId === linkFrom.cardId) return linkFrom.side;
+    const targetCol = linkFrom.side === 'right' ? linkFrom.col + 1 : linkFrom.col - 1;
+    if (col !== targetCol) return null;
+    return linkFrom.side === 'right' ? 'left' : 'right';
   };
 
   const dropLine = <div className={styles.dropLine} aria-hidden="true" />;
@@ -307,7 +332,11 @@ export function BoardView({
                     }}
                     hasLeftCol={colIdx > 0}
                     hasRightCol={colIdx < board.columns.length - 1}
-                    onPortPointerDown={(e) => handlePortPointerDown(card.id, e)}
+                    linkedLeft={visibleEdges.some(e => e.tgt === card.id)}
+                    linkedRight={visibleEdges.some(e => e.src === card.id)}
+                    active={hoverCardId === card.id}
+                    linkShow={linkShowOf(card.id, colIdx)}
+                    onPortPointerDown={(e) => handlePortPointerDown(card.id, colIdx, e)}
                     onHoverChange={(hovering) =>
                       setHoverCardId(prev => (hovering ? card.id : prev === card.id ? null : prev))}
                     onDragStart={(e) => handleCardDragStart(e, card.id)}
